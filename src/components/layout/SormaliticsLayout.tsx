@@ -22,6 +22,7 @@ const MONO: React.CSSProperties = { fontFamily: 'var(--font-dm-mono), ui-monospa
 
 const NAV_LINKS = [
   { name: 'Services', href: '/services' },
+  { name: 'Schools', href: '/schools' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'Store', href: '/store' },
   { name: 'About', href: '/about' },

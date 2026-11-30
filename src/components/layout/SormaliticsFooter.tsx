@@ -26,6 +26,7 @@ const SERVICES = [
   { name: 'Invoicing',            href: '/services' },
   { name: 'Payroll & Payslips',   href: '/services' },
   { name: 'Payroll by Country',   href: '/payroll' },
+  { name: 'Schools',              href: '/schools' },
   { name: 'Legal Agreements',     href: '/services' },
   { name: 'Accounting Suite',     href: '/services' },
   { name: 'Document Store',       href: '/store' },

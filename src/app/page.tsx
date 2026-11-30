@@ -211,6 +211,17 @@ export default function SORMALITICSLanding() {
             })}
           </div>
 
+          <a href="/schools" className="group mb-10 flex flex-wrap items-center justify-between gap-4 rounded-xl px-6 py-5 transition-colors hover:bg-white/5"
+            style={{ border: `1px solid ${RULE}` }}>
+            <span>
+              <span className="block text-lg font-semibold">Run an independent school?</span>
+              <span className="text-sm" style={{ color: BODY }}>Fee billing, statements on WhatsApp, a parent portal and the SASA subsidy reports, in the School plan.</span>
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: GOLD }}>
+              Sormalitics for schools <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </a>
+
           <div className="flex flex-wrap" style={{ background: CARD, border: `1px solid ${EDGE}`, boxShadow: SHADOW }}>
             <div className="flex-[1_1_200px] p-5 flex flex-col gap-1 text-sm" style={{ background: '#16365A', borderRight: `1px solid ${RULE}` }}>
               <div className="text-[11px] tracking-[0.08em] px-2.5 pb-2.5" style={{ ...MONO, color: MUTED }}>FINANCE TEAM</div>
