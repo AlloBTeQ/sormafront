@@ -69,7 +69,11 @@ export function RecordFlow() {
                 <Arrow top={40} />
               </div>
             ))}
-            <span aria-hidden="true" className="h-0.5" style={{ background: GOLD }} />
+            {/* An L under the Ledger column: in from the Journal, then up to meet the line from Ledger. */}
+            <span aria-hidden="true" className="relative self-stretch">
+              <span className="absolute left-0 right-1/2 top-1/2 h-0.5" style={{ background: GOLD }} />
+              <span className="absolute left-1/2 -ml-px top-0 bottom-1/2 w-0.5" style={{ background: GOLD }} />
+            </span>
             <p className="col-span-2 pl-2 text-xs leading-relaxed" style={{ ...MONO, color: MUTED }}>
               The payroll journal joins the ledger above. Nobody re-enters it.
             </p>
