@@ -21,7 +21,7 @@ const DISPLAY: React.CSSProperties = { fontFamily: 'var(--font-syne), ui-sans-se
 const MONO: React.CSSProperties = { fontFamily: 'var(--font-dm-mono), ui-monospace, monospace' };
 
 const NAV_LINKS = [
-  { name: 'Services', href: '/services' },
+  { name: 'Features', href: '/services' },
   { name: 'Schools', href: '/schools' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'Store', href: '/store' },

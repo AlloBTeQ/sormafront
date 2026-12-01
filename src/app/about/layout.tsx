@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 export const metadata: Metadata = pageMeta({
   path: '/about',
   title: 'About',
-  description: 'Why SORMALITICS exists: professional finance tools for practitioners, accountants, consultants and freelancers.',
+  description: 'Made in Johannesburg, for Africa: invoicing, payroll for your country, accounting and financial statements on one ledger, built by AlloBTeQ (Pty) Ltd.',
 });
 
 export default function Layout({ children }: { children: ReactNode }) {
