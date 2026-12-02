@@ -63,7 +63,12 @@ export function CookieBanner() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    if (!hasConsented()) {
+    // The support portal sets no optional cookies (Analytics is off there), so
+    // there is nothing to consent to.
+    const staffPortal = window.location.hostname.startsWith('support.')
+      || window.location.pathname === '/staff' || window.location.pathname.startsWith('/staff/');
+
+    if (!hasConsented() && !staffPortal) {
       // Slight delay so it doesn't clash with page load animation
       timer = setTimeout(() => setVisible(true), 800);
     }

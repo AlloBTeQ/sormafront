@@ -45,7 +45,12 @@ export const LEGAL_VERSIONS = {
   // changing, and bumping dpa locks every practitioner out of adding clients
   // until they re-accept. Notice is the proportionate response; re-acceptance
   // is not. Revisit if the masking posture is ever loosened.
-  privacy: '2026-08-25',
+  // 2026-11-30 — WhatsApp. Meta (WhatsApp Business Platform) added as a
+  // subprocessor for statements, invoices, payment notices and payslips, with
+  // the consent basis and the 30-day content retention (§5 and the table).
+  // `dpa` not bumped here: see the note on dpa — a new processor in the DPA
+  // annex is a separate decision, because bumping it locks practitioners out.
+  privacy: '2026-11-30',
   cookies: '2026-08-25',
   refunds: '2026-08-23',
   /**

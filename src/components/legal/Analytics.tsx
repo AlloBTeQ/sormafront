@@ -38,6 +38,7 @@ const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
  * carry payment context and credentials being typed.
  */
 const NO_REPLAY_PREFIXES = [
+  '/staff',
   '/dashboard',
   '/fisi',
   '/checkout',
@@ -95,8 +96,17 @@ export function Analytics() {
     }
   }, [consent.analytics]);
 
+  // Never on the support portal: GA or a Clarity replay there would record
+  // ticket contents and customer emails, and its CSP blocks both anyway. On the
+  // support host `/` is rewritten to /staff, so the path alone is not enough.
+  const [onStaffPortal, setOnStaffPortal] = useState(false);
+  useEffect(() => {
+    setOnStaffPortal(window.location.hostname.startsWith('support.'));
+  }, []);
+  const staffRoute = !!pathname && (pathname === '/staff' || pathname.startsWith('/staff/'));
+
   // Production only, consent granted, and the id actually configured.
-  const enabled = process.env.NODE_ENV === 'production' && consent.analytics;
+  const enabled = process.env.NODE_ENV === 'production' && consent.analytics && !onStaffPortal && !staffRoute;
 
   const loadGA      = enabled && !!GA_ID;
   const loadClarity = enabled && !!CLARITY_ID && !isPrivateRoute(pathname);

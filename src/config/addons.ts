@@ -175,7 +175,56 @@ export function getAddon(key: string): AddonDefinition | null {
  * records and journals work, but a customer would have nowhere to use them.
  * One switch: flip when /dashboard/leases lands — it also opens the nav module.
  */
-export const LEASES_SCREENS_READY = false;
+export const LEASES_SCREENS_READY = true;
+
+/**
+ * THE IFRS 16 MODULE HAS TWO SIDES (owner, 2026-11-21/22): Lessee, Lessor, or
+ * both. Each side is its own tier with its own lease count; the lessor tiers
+ * cost the same as the lessee tiers, so an account that is both pays the sum of
+ * its two tiers ("two pickers"), never a fixed double price.
+ *
+ * The lessor side is ON SALE (2026-12-02): screens, book close, report, rent
+ * invoice link, checkout per side and the practice client line are built, and
+ * the dev-database smoke passed. This is a code constant, not an environment
+ * variable: the marketing site copies this file by `pnpm sync`, so the site and
+ * the app open the side together.
+ */
+export const LESSOR_SCREENS_READY = true;
+
+/**
+ * Read by the marketing site (sorma_frontendmark copies this file with
+ * `pnpm sync`): this app's /pricing takes the lessee tier from
+ * /pricing?addon=leases&leases=N and sends it to checkout
+ * (components/pricing/AddonsSection.tsx). The marketing site opens its Lessee
+ * "Get the module" button only when it sees this — before it, a visitor who
+ * picked 11 to 25 there would have been sold the first tier here.
+ */
+export const LEASE_TIER_HANDOFF = true;
+
+export type LeaseSide = 'lessee' | 'lessor';
+
+/** Monthly price of one side's tier for a lease count, in `currency`; null above the self-serve tiers (quoted) or where not sold. */
+export function leaseSidePrice(_side: LeaseSide, currency: string, leaseCount: number): number | null {
+  if (leaseBandFor(leaseCount) === 'enterprise') return null;
+  return addonPrice(ADDONS.leases, currency, leaseCount);
+}
+
+/**
+ * How the two sides are sold (owner, 2026-11-22): the SAME Stripe price for
+ * both, one subscription per side. The price is Volume-tiered on the lease
+ * count, so the two counts can never share a line (8 + 20 would be charged as
+ * 28); each side is its own subscription, with `side` in its metadata, and its
+ * own grant: 'leases' for the lessee side, LESSOR_GRANT for the lessor side.
+ * The lessor side has no catalogue entry of its own — it is the Leases add-on,
+ * bought a second time for the other side.
+ */
+export const LESSOR_GRANT = 'leases_lessor' as const;
+
+/** Whether one side of the IFRS 16 Module can be bought right now. */
+export function isLeaseSideOnSale(side: LeaseSide): boolean {
+  if (!isOnSale(ADDONS.leases)) return false;
+  return side === 'lessee' || LESSOR_SCREENS_READY;
+}
 
 export function isOnSale(a: AddonDefinition): boolean {
   if (a.key === 'leases' && !LEASES_SCREENS_READY) return false;
