@@ -1,318 +1,157 @@
-
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { JURISDICTIONS } from '@/lib/payroll/jurisdictionStatus';
 import { app } from '@/lib/site';
+import { COUNTRY_PAGES } from '@/lib/payroll/countryPages';
 import { PricingSection } from '@/components/PricingSection';
-import { LedgerFlow } from '@/components/LedgerFlow';
+import { HeroPhone, WhatsAppSnippets } from '@/components/home/WhatsApp';
+import { RecordFlow } from '@/components/home/RecordFlow';
 import { softwareLd, ld } from '@/lib/seo';
 
 const NAVY = '#143152';
 const DEEP = '#0E2540';
-const CARD = '#183A5F';
 const TEXT = '#FBF7EA';
 const BODY = '#ADC4DC';
 const MUTED = '#8FA9C8';
 const RULE = '#2B4A70';
 const EDGE = '#4B71A0';
 const GOLD = '#C9A227';
-const GOLD_SOFT = '#E5C55E';
-const GOLD_WASH = 'rgba(201,162,39,0.10)';
-const SHADOW = `12px 12px 0 ${DEEP}`;
+const CREAM = '#FBF7EA';
+const CREAM_RULE = '#D9D2BC';
+const INK_SOFT = '#3A5575';
+const GOLD_ON_CREAM = '#7A600C';
 
 const DISPLAY: React.CSSProperties = { fontFamily: 'var(--font-syne), ui-sans-serif, system-ui, sans-serif' };
 const MONO: React.CSSProperties = { fontFamily: 'var(--font-dm-mono), ui-monospace, monospace' };
-
-const CHAIN = [
-  { step: '01 · PREPARED', who: 'Payroll officer',                  meta: '14 Oct · 09:12' },
-  { step: '02 · REVIEWED', who: 'Variance check',                   meta: '2 changes vs Sept · flagged' },
-  { step: '03 · APPROVED', who: 'Finance manager',                  meta: '14 Oct · 15:40 · not the preparer' },
-  { step: '04 · RELEASED', who: 'Payslips sent · journals posted',  meta: 'Filing schedule generated' },
-];
-
-const MODULES = [
-  { title: 'Invoicing',  body: 'Quotes, invoices, credit notes, recurring schedules.' },
-  { title: 'Payroll',    body: 'Runs, payslips and the schedules behind your employer filings — run ≠ release.' },
-  { title: 'Accounting', body: 'Double entry, VAT and sales tax, trial balance with approval to post.' },
-  { title: 'Agreements', body: 'Templates, e-signature, tamper-evident record.' },
-  { title: 'Reporting',  body: 'Annual financial statements in PDF and Word.' },
-];
-
-const FINANCE_NAV = ['Dashboard', 'Invoices', 'Bills', 'Journals', 'Trial balance', 'Financial statements', 'Agreements'];
-
-const KPIS = [
-  { label: 'Receivables',       value: '312 840.00' },
-  { label: 'VAT due',           value: '46 210.00' },
-  { label: 'Unposted journals', value: '7' },
-];
-
-const PENDING = [
-  { ref: 'JNL-0388 · Accruals October', by: 'A. Petersen' },
-  { ref: 'BILL-1204 · Eskom',           by: 'M. Dlamini' },
-];
-
-const AUDIT = [
-  { t: '09:12', ev: 'payroll.run.created',  meta: 'by t.nkosi' },
-  { t: '11:03', ev: 'invoice.raised',       meta: 'INV-0412 · 18 400.00' },
-  { t: '14:27', ev: 'journal.reviewed',     meta: 'by a.petersen' },
-  { t: '15:40', ev: 'journal.approved',     meta: 'by finance.manager', key: true },
-  { t: '15:41', ev: 'payroll.run.released', meta: 'by finance.manager', key: true },
-  { t: '15:41', ev: 'payslips.sent',        meta: '14 of 14' },
-];
-
-const AUDIT_FILE = [
-  { doc: 'Quotation → invoice', ref: 'QUO-0098 · INV-0412', proof: 'Converted, not re-typed', who: 'Accountant · 09 Oct' },
-  { doc: 'Service agreement',   ref: 'A Ltd ⇄ B Ltd',        proof: 'Signed by both parties',  who: 'E-signed · 10 Oct' },
-  { doc: 'Payroll run',         ref: 'PR-2026-10-004',        proof: 'Released by a second person', who: 'Finance manager · 14 Oct' },
-  { doc: 'Budget vs actual',    ref: 'FY2027 · October',      proof: 'Variance explained',      who: 'Finance manager · 31 Oct' },
-  { doc: 'Annual financial statements', ref: 'IFRS for SMEs', proof: 'Engagement report attached', who: 'Approved · 28 Feb' },
-];
-
 const WRAP = 'max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12';
+
+// Everything here is live on main. Lessor leases stay "coming soon" until the
+// flag flips; nothing is claimed for the backup key vault while it is off.
+const TILES: { tag: string; title: string; body: string; dark?: boolean }[] = [
+  { tag: 'INVOICING',        title: 'Quote to invoice, one click', body: 'The accepted quote becomes an editable draft invoice.' },
+  { tag: 'INVOICING',        title: 'Recurring and statements',    body: 'Monthly invoices that raise themselves, statements that count every payment.' },
+  { tag: 'INVOICING',        title: 'Aging you can click',         body: 'Every overdue amount opens the invoice behind it.' },
+  { tag: 'PAYROLL',          title: 'Payroll for your country',    body: 'Tax, payslips and filings for where your company is registered.' },
+  { tag: 'HR',               title: 'Employee File Cabinet',       body: 'Contracts and payslips per employee, behind a second password.' },
+  { tag: 'ACCOUNTING',       title: 'Approve before it posts',     body: 'Journals, VAT and the trial balance, with a finance manager’s sign-off.' },
+  { tag: 'EXECUTIVE',        title: 'The view for exco',           body: 'Month, quarter or year, with the ratios, and nothing to break.' },
+  { tag: 'AGREEMENTS',       title: 'Sign it in the app',          body: 'Employment, NDA, SLA, lease and more, e-signed and frozen once sent.' },
+  { tag: 'LEASES · ADD-ON',  title: 'IFRS 16 for lessees',         body: 'Right-of-use assets, liabilities and monthly journals into your TB. Lessor side coming soon.' },
+  { tag: 'SCHOOLS',          title: 'School fee billing',          body: 'Bill by grade, a parent portal, and the SASA s48(6) subsidy reports.' },
+  { tag: 'PRACTICES',        title: 'Every client, one invoice',   body: 'Client slots and per-client add-ons, billed to the practice once.' },
+  { tag: 'SECURITY',         title: 'Sealed with your key',        body: 'Salaries and personal details encrypted under your company’s own key. Two-factor sign-in.', dark: true },
+];
 
 // Server component: PricingSection is the only client island.
 export default function SORMALITICSLanding() {
-
   const live = JURISDICTIONS.filter(j => j.status === 'live');
-
   return (
     <div style={{ ...DISPLAY, color: TEXT, background: NAVY }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(softwareLd) }} />
 
       <section aria-labelledby="intro-h">
-        <div className={`${WRAP} pt-14 pb-16 lg:pt-24 lg:pb-24 grid lg:grid-cols-12 gap-12 items-center`}>
-          <div className="lg:col-span-7">
-            <p className="mb-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-sm font-bold tracking-[0.14em]">SORMALITICS</span>
-              <span className="text-xs tracking-[0.06em]" style={{ ...MONO, color: GOLD }}>
-                Invoicing <span style={{ color: MUTED }}>|</span> Contracting <span style={{ color: MUTED }}>|</span> Payroll <span style={{ color: MUTED }}>|</span> Financial Reporting
-              </span>
-            </p>
-            <h1 id="intro-h" className="font-extrabold mb-7"
-              style={{ fontSize: 'clamp(38px, 5.4vw, 76px)', lineHeight: 1.02, letterSpacing: '-0.03em' }}>
-              Everyone&rsquo;s chasing the next R,&nbsp;$, £ and&nbsp;KSh.{' '}
-              <span style={{ color: GOLD }}>We make the paperwork behind it quicker.</span>
+        <div className={`${WRAP} pt-14 pb-16 lg:pt-20 lg:pb-24 flex flex-wrap items-center gap-14`}>
+          <div className="flex-[999_1_520px] min-w-0">
+            <p className="mb-5 text-[13px] tracking-[0.1em]" style={{ ...MONO, color: GOLD }}>MADE IN JOHANNESBURG · FOR AFRICA</p>
+            <h1 id="intro-h" className="font-extrabold"
+              style={{ fontSize: 'clamp(40px, 5.4vw, 70px)', lineHeight: 1.02, letterSpacing: '-0.03em' }}>
+              Month-end catch-up is <span style={{ color: GOLD }}>a thing of the past.</span>
             </h1>
-            <p className="text-lg sm:text-[19px] leading-relaxed mb-5 max-w-[620px]" style={{ color: BODY }}>
-              In the rush to earn, the paperwork is what gets skipped. SORMALITICS keeps invoicing, contracts,
-              budgets, financial reporting and payroll on one ledger — a quote becomes the invoice, the invoice
-              becomes the journal, and year-end isn&rsquo;t a rebuild. The trail is kept as you go.
+            <p className="mt-7 max-w-[580px] text-lg lg:text-[19px] leading-relaxed" style={{ color: BODY }}>
+              From the first agreement to the annual financial statements, every transaction is complete the
+              moment it&rsquo;s recorded. The quote becomes the invoice, the invoice is already in the ledger, and
+              the trial balance is current today, not on the 7th of next month.
             </p>
-            <p className="text-xs mb-9" style={{ ...MONO, color: MUTED }}>
-              For finance teams — and for the business owner who means to keep clean books.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href={app('/auth/register')} className="inline-flex items-center gap-2 px-6 py-4 text-[15px] font-semibold transition-transform hover:-translate-y-px"
+            <div className="mt-9 flex flex-wrap gap-3.5">
+              <a href={app('/auth/register')} className="inline-flex items-center gap-2 px-6 py-4 font-bold"
                 style={{ background: GOLD, color: NAVY }}>
-                Start free — no card <ArrowRight className="w-4 h-4" />
+                Start free — no card <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
-              <a href="#flow" className="inline-flex items-center px-6 py-4 text-[15px] font-medium transition-colors hover:bg-[rgba(251,247,234,0.06)]"
-                style={{ border: `1px solid ${EDGE}`, color: TEXT }}>
+              <a href="#flow" className="px-6 py-4 font-semibold" style={{ border: `1px solid ${EDGE}`, color: TEXT }}>
                 See how it flows
               </a>
             </div>
           </div>
-
-          <div className="lg:col-span-5" style={{ background: CARD, border: `1px solid ${EDGE}`, boxShadow: SHADOW }}>
-            <div className="flex justify-between gap-3 px-5 py-4 text-[11px] tracking-[0.12em]"
-              style={{ ...MONO, color: MUTED, borderBottom: `1px solid ${RULE}` }}>
-              <span>THE AUDIT FILE</span><span style={{ color: GOLD }}>Ready when they ask</span>
-            </div>
-            <ul>
-              {AUDIT_FILE.map((r, i) => (
-                <li key={r.doc} className="px-5 py-4 grid grid-cols-[18px_minmax(0,1fr)] gap-3"
-                  style={{ borderTop: i ? `1px solid ${RULE}` : undefined }}>
-                  <span aria-hidden="true" className="mt-1 w-[18px] h-[18px] rounded-full grid place-items-center text-[11px] font-bold"
-                    style={{ background: GOLD, color: NAVY }}>✓</span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap justify-between gap-x-3">
-                      <span className="font-semibold text-[15px]">{r.doc}</span>
-                      <span className="text-[11px]" style={{ ...MONO, color: MUTED }}>{r.ref}</span>
-                    </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 mt-0.5 text-[13px]">
-                      <span style={{ color: BODY }}>{r.proof}</span>
-                      <span className="text-[11px]" style={{ ...MONO, color: GOLD_SOFT }}>{r.who}</span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div className="flex-[1_1_320px] max-w-[360px] mx-auto">
+            <HeroPhone />
           </div>
         </div>
       </section>
 
-      <section style={{ borderTop: `1px solid ${RULE}` }}>
-        <div className={`${WRAP} pt-16 pb-14 lg:pt-24`}>
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-7 text-xs"
-            style={{ ...MONO, border: `1px solid ${GOLD}`, background: GOLD_WASH, color: GOLD_SOFT }}>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: GOLD }} />
-            Segregation of duties, built in
-          </div>
-          <h2 className="font-extrabold mb-6 max-w-[1000px]"
-            style={{ fontSize: 'clamp(40px, 6vw, 84px)', lineHeight: 0.98, letterSpacing: '-0.03em' }}>
-            Quick to run.<br /><span style={{ color: GOLD }}>Clear on who signed off.</span>
+      <section id="flow" aria-labelledby="flow-h" style={{ background: DEEP, borderTop: `1px solid ${RULE}`, borderBottom: `1px solid ${RULE}` }}>
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <p className="text-xs tracking-[0.1em]" style={{ ...MONO, color: GOLD }}>RECORDED ONCE · REPORTED ANY DAY</p>
+          <h2 id="flow-h" className="mt-3.5 mb-3 max-w-[860px] font-bold"
+            style={{ fontSize: 'clamp(30px, 3.8vw, 46px)', lineHeight: 1.06, letterSpacing: '-0.025em' }}>
+            From the signed agreement to the AFS, without retyping a thing.
           </h2>
-          <p className="text-lg sm:text-[19px] leading-relaxed mb-2 max-w-[600px]" style={{ color: BODY }}>
-            Accountants prepare, the finance manager approves, payroll is run by one person and released by
-            another — and each step is recorded, without slowing the work down.
+          <p className="mb-12 max-w-[680px] text-lg leading-relaxed" style={{ color: BODY }}>
+            Each step carries the last one forward. Payroll posts into the same ledger, so the trial balance is
+            always the whole picture.
           </p>
-        </div>
-
-        <div id="controls" className={`${WRAP} pb-16 lg:pb-24`}>
-          <div style={{ border: `1px solid ${EDGE}`, background: CARD, boxShadow: SHADOW }}>
-            <div className="flex flex-wrap justify-between gap-3 px-6 py-4 text-xs"
-              style={{ ...MONO, borderBottom: `1px solid ${RULE}`, color: MUTED }}>
-              <span>PAYROLL · PR-2026-10-004 · 14 employees · 412 880.00</span>
-              <span style={{ color: GOLD }}>● Released</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              {CHAIN.map((c, i) => {
-                const last = i === CHAIN.length - 1;
-                return (
-                  <div key={c.step} className={`px-6 py-7 ${last ? '' : 'border-b lg:border-b-0 lg:border-r'}`}
-                    style={{ borderColor: RULE, background: last ? GOLD_WASH : undefined }}>
-                    <p className="text-[11px] tracking-[0.1em] mb-4" style={{ ...MONO, color: last ? GOLD_SOFT : MUTED }}>{c.step}</p>
-                    <p className="font-semibold text-[17px] mb-1">{c.who}</p>
-                    <p className="text-xs" style={{ ...MONO, color: last ? BODY : MUTED }}>{c.meta}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <RecordFlow />
         </div>
       </section>
 
-      <LedgerFlow />
-
-      <section id="modules" className="py-16 lg:py-24" style={{ borderTop: `1px solid ${RULE}` }}>
-        <div className={WRAP}>
-          <div className="flex flex-wrap justify-between items-end gap-6 mb-11">
-            <h2 className="font-extrabold max-w-[620px]" style={{ fontSize: 'clamp(30px, 3.8vw, 50px)', letterSpacing: '-0.025em', lineHeight: 1.08 }}>
-              Five modules. One ledger. Each team sees its own.
-            </h2>
-            <p className="text-[15px] leading-relaxed max-w-[380px]" style={{ color: BODY }}>
-              Payroll can&rsquo;t post a supplier invoice. Accounting never sees a payslip.
-              Exco gets the executive view and nothing to break.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px mb-10"
-            style={{ background: RULE, border: `1px solid ${RULE}` }}>
-            {MODULES.map((m, i) => {
-              const last = i === MODULES.length - 1;
-              return (
-                <div key={m.title} className="px-6 py-7 min-h-[160px]"
-                  style={{ background: last ? '#1F3D57' : CARD }}>
-                  <p className="text-xs mb-5" style={{ ...MONO, color: GOLD }}>{String(i + 1).padStart(2, '0')}</p>
-                  <h3 className="text-xl font-semibold mb-2">{m.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: BODY }}>{m.body}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <a href="/schools" className="group mb-10 flex flex-wrap items-center justify-between gap-4 rounded-xl px-6 py-5 transition-colors hover:bg-white/5"
-            style={{ border: `1px solid ${RULE}` }}>
-            <span>
-              <span className="block text-lg font-semibold">Run an independent school?</span>
-              <span className="text-sm" style={{ color: BODY }}>Fee billing, statements on WhatsApp, a parent portal and the SASA subsidy reports, in the School plan.</span>
-            </span>
-            <span className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: GOLD }}>
-              Sormalitics for schools <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </a>
-
-          <div className="flex flex-wrap" style={{ background: CARD, border: `1px solid ${EDGE}`, boxShadow: SHADOW }}>
-            <div className="flex-[1_1_200px] p-5 flex flex-col gap-1 text-sm" style={{ background: '#16365A', borderRight: `1px solid ${RULE}` }}>
-              <div className="text-[11px] tracking-[0.08em] px-2.5 pb-2.5" style={{ ...MONO, color: MUTED }}>FINANCE TEAM</div>
-              {FINANCE_NAV.map((n, i) => (
-                <div key={n} className="px-2.5 py-2"
-                  style={i === 0
-                    ? { background: GOLD_WASH, borderLeft: `2px solid ${GOLD}`, fontWeight: 600 }
-                    : { color: BODY }}>
-                  {n}
-                </div>
-              ))}
-            </div>
-            <div className="flex-[999_1_560px] min-w-0 p-6 flex flex-col gap-4">
-              <div className="flex flex-wrap justify-between gap-2">
-                <span className="text-xl font-semibold">Good morning, Lerato</span>
-                <span className="text-xs" style={{ ...MONO, color: MUTED }}>October 2026 · open period</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {KPIS.map(k => (
-                  <div key={k.label} className="p-4" style={{ border: `1px solid ${RULE}` }}>
-                    <div className="text-xs" style={{ color: MUTED }}>{k.label}</div>
-                    <div className="text-[22px] mt-1.5" style={MONO}>{k.value}</div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ border: `1px solid ${RULE}` }}>
-                <div className="px-4 py-3 text-[13px] font-semibold" style={{ background: '#16365A', borderBottom: `1px solid ${RULE}` }}>
-                  Waiting for your approval
-                </div>
-                {PENDING.map((p, i) => (
-                  <div key={p.ref} className="flex flex-wrap justify-between items-center gap-3 px-4 py-3 text-sm"
-                    style={{ borderTop: i ? `1px solid ${RULE}` : undefined }}>
-                    <span>{p.ref}</span>
-                    <span className="text-xs" style={{ color: MUTED }}>prepared by {p.by}</span>
-                    <span className="text-xs font-semibold px-3 py-1.5" style={{ background: GOLD, color: NAVY }}>Approve</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+      <section id="whatsapp" aria-labelledby="wa-h">
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <p className="text-xs tracking-[0.1em]" style={{ ...MONO, color: GOLD }}>NEW · ON WHATSAPP</p>
+          <h2 id="wa-h" className="mt-3.5 mb-11 font-bold"
+            style={{ fontSize: 'clamp(30px, 3.6vw, 44px)', lineHeight: 1.08, letterSpacing: '-0.025em' }}>
+            What your customers, staff and parents see.
+          </h2>
+          <WhatsAppSnippets />
         </div>
       </section>
 
-      <section id="audit" className="py-16 lg:py-24" style={{ background: DEEP }}>
-        <div className={`${WRAP} grid lg:grid-cols-2 gap-12 items-center`}>
-          <div>
-            <p className="text-xs tracking-[0.12em] mb-3" style={{ ...MONO, color: GOLD }}>AUDIT TRAIL</p>
-            <h2 className="font-extrabold mb-4" style={{ fontSize: 'clamp(30px, 3.6vw, 46px)', letterSpacing: '-0.025em', lineHeight: 1.08 }}>
-              Who did what, and when — on record.
-            </h2>
-            <p className="text-[17px] leading-relaxed" style={{ color: BODY }}>
-              Who raised it, who checked it, who approved it, when. Every posting carries its trail
-              into the trial balance and the financial statements.
-            </p>
-          </div>
-          <div className="p-5 sm:p-6 text-[13px] leading-8 overflow-x-auto"
-            style={{ ...MONO, background: NAVY, border: `1px solid ${RULE}` }}>
-            {AUDIT.map((a, i) => (
-              <div key={i} className="whitespace-nowrap grid grid-cols-[48px_200px_auto] gap-4">
-                <span style={{ color: MUTED }}>{a.t}</span>
-                <span style={{ color: a.key ? GOLD_SOFT : TEXT }}>{a.ev}</span>
-                <span style={{ color: BODY }}>{a.meta}</span>
+      <section id="features" aria-labelledby="features-h" style={{ background: CREAM, color: NAVY }}>
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <h2 id="features-h" className="font-bold" style={{ fontSize: 'clamp(30px, 3.6vw, 44px)', letterSpacing: '-0.025em', lineHeight: 1.05 }}>
+            Everything in the product today.
+          </h2>
+          <p className="mt-3 mb-10 text-lg" style={{ color: INK_SOFT }}>Not a roadmap.</p>
+          <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-4" style={{ background: CREAM_RULE, border: `1px solid ${CREAM_RULE}` }}>
+            {TILES.map(t => (
+              <div key={t.title} className="p-7" style={{ background: t.dark ? NAVY : '#FFFFFF', color: t.dark ? TEXT : NAVY }}>
+                <p className="mb-3.5 text-[11px] tracking-[0.1em]" style={{ ...MONO, color: t.dark ? '#E5C55E' : GOLD_ON_CREAM }}>{t.tag}</p>
+                <h3 className="mb-2 text-[21px] font-bold leading-tight">{t.title}</h3>
+                <p className="text-[15px] leading-normal" style={{ color: t.dark ? BODY : INK_SOFT }}>{t.body}</p>
               </div>
             ))}
           </div>
+          <a href="/services" className="mt-8 inline-flex items-center gap-2 font-semibold" style={{ color: NAVY }}>
+            Every feature, module by module <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </section>
 
       <section id="jurisdictions" style={{ borderBottom: `1px solid ${RULE}` }}>
-        <div className={`${WRAP} py-[18px] flex flex-wrap items-center justify-between gap-3 text-xs`} style={MONO}>
-          <span className="tracking-[0.1em]" style={{ color: MUTED }}>PAYROLL LIVE IN</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {live.map(j => (
-              <span key={j.code} title={`${j.name} · ${j.taxAuthority}`} className="px-2.5 py-1" style={{ border: `1px solid ${GOLD}`, color: TEXT }}>
-                {j.code}
-              </span>
-            ))}
+        <div className={`${WRAP} py-6 flex flex-wrap items-center justify-between gap-4`}>
+          <p className="max-w-[520px] text-[15px] leading-normal" style={{ color: BODY }}>
+            Payroll follows the country your company is registered in. Live today in:
+          </p>
+          <div className="flex flex-wrap gap-2 text-[13px]" style={MONO}>
+            {live.map(j => {
+              const page = COUNTRY_PAGES.find(c => c.iso === j.code);
+              const box = { border: `1px solid ${GOLD}`, color: TEXT };
+              return page
+                ? <a key={j.code} href={`/payroll/${page.slug}`} title={`${j.name} · ${j.taxAuthority}`} className="px-2.5 py-1.5" style={box}>{j.code}</a>
+                : <span key={j.code} title={`${j.name} · ${j.taxAuthority}`} className="px-2.5 py-1.5" style={box}>{j.code}</span>;
+            })}
           </div>
         </div>
       </section>
 
       <PricingSection />
 
-      <section className="py-16 lg:py-24" style={{ borderTop: `1px solid ${RULE}` }}>
-        <div className={WRAP}>
-          <h2 className="font-extrabold mb-7" style={{ fontSize: 'clamp(36px, 5.4vw, 76px)', letterSpacing: '-0.03em', lineHeight: 1 }}>
-            Run it. Approve it.<br /><span style={{ color: GOLD }}>Get on with your day.</span>
+      <section style={{ borderTop: `1px solid ${RULE}` }}>
+        <div className={`${WRAP} py-20 lg:py-28`}>
+          <h2 className="font-bold" style={{ fontSize: 'clamp(38px, 5.4vw, 70px)', letterSpacing: '-0.03em', lineHeight: 1 }}>
+            Record it once.<br /><span style={{ color: GOLD }}>Report any day.</span>
           </h2>
-          <a href={app('/auth/register')} className="inline-flex items-center gap-2 px-7 py-4 text-[15px] font-semibold"
+          <a href={app('/auth/register')} className="mt-9 inline-flex items-center gap-2 px-6 py-4 font-bold"
             style={{ background: GOLD, color: NAVY }}>
-            Create an account <ArrowRight className="w-4 h-4" />
+            Create an account <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
       </section>

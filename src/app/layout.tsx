@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: '%s | SORMALITICS',
   },
   description:
-    'Multi-country payroll, invoicing, VAT and sales tax, accounting and IFRS financial statements on one ledger — with approvals and a full audit trail. Start free.',
+    'Made in Johannesburg for Africa. Invoicing, payroll for your country, accounting and IFRS financial statements on one ledger, with invoices, statements and payslips sent on WhatsApp. Start free.',
   applicationName: 'SORMALITICS',
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     alternateLocale: ['en_GB', 'en_US'],
     url: SITE_URL,
     siteName: 'SORMALITICS',
-    title: 'SORMALITICS — Finance work, done faster and done properly',
-    description: 'Invoicing, payroll, accounting and agreements with approvals and an audit trail built in.',
+    title: 'SORMALITICS — Record it once. Report any day.',
+    description: 'From the signed agreement to the AFS on one ledger, with invoices and payslips sent on WhatsApp. Made in Johannesburg for Africa.',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'SORMALITICS' }],
   },
   twitter: {

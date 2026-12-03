@@ -1,437 +1,158 @@
-'use client'
-import { APP_URL } from '@/lib/site';
-import { codeList } from '@/lib/payroll/jurisdictionStatus';
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { 
-  Shield, UserCheck, Globe, TrendingUp, Users, Zap, 
-  Receipt, Calculator, PenTool, Briefcase, DollarSign, Clock,
-  FileText, CreditCard, Smartphone, Star, CheckCircle, Building,
-  Award, Scale, Lock, Server, Eye, Target, Gavel, BookOpen,
-  Leaf, Brush, Music, Car, Home, ArrowRight, Send
-} from 'lucide-react';
-import { SormaliticsMark } from '@/components/brand/SormaliticsMark';
-import { ALL_PRODUCTS, formatPrice } from '@/lib/store/product-catalog';
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
+import { JURISDICTIONS } from '@/lib/payroll/jurisdictionStatus';
+import { app } from '@/lib/site';
 
-const cheapestDocument = {
-  ZAR: Math.min(...ALL_PRODUCTS.map((p) => p.price.ZAR)),
-  GBP: Math.min(...ALL_PRODUCTS.map((p) => p.price.GBP)),
-};
+const NAVY = '#143152';
+const DEEP = '#0E2540';
+const CARD = '#183A5F';
+const TEXT = '#FBF7EA';
+const BODY = '#ADC4DC';
+const MUTED = '#8FA9C8';
+const RULE = '#2B4A70';
+const EDGE = '#4B71A0';
+const GOLD = '#C9A227';
 
-const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`border rounded-lg shadow-sm ${className}`}>{children}</div>
-);
-const CardContent = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`p-6 ${className}`}>{children}</div>
-);
-const MOTION_PROPS = new Set(['initial', 'animate', 'exit', 'transition', 'variants', 'whileHover', 'whileTap', 'whileInView', 'viewport', 'layout']);
-const motion = {
-  div: ({ children, ...props }: { children?: React.ReactNode; [key: string]: any }) => (
-    <div {...Object.fromEntries(Object.entries(props).filter(([k]) => !MOTION_PROPS.has(k)))}>{children}</div>
-  ),
-};
+const DISPLAY: React.CSSProperties = { fontFamily: 'var(--font-syne), ui-sans-serif, system-ui, sans-serif' };
+const MONO: React.CSSProperties = { fontFamily: 'var(--font-dm-mono), ui-monospace, monospace' };
+const WRAP = 'max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12';
 
-interface PlatformStats {
-  practitioners: number;
-  documentsGenerated: number;
-  countriesSupported: number;
-  freelancers: number;
-  loading: boolean;
-  error: boolean;
-}
+const BELIEFS = [
+  { t: 'Record it once', b: 'A quote becomes the invoice, the invoice becomes the journal, the journal is already in the trial balance. Nothing is typed twice, so nothing has to be reconciled at month-end.' },
+  { t: 'Two people, on record', b: 'The person who prepares is not the person who approves. Payroll is run by one person and released by another, and the app keeps the trail rather than a policy document.' },
+  { t: 'Local rules, not a template', b: 'Payroll is calculated on the rules of the country your company is registered in, with that authority’s filings. Billing is in your own currency.' },
+  { t: 'Where people actually look', b: 'Invoices, statements and payslips go out on WhatsApp as well as e-mail, and only to people who agreed. Anyone can reply STOP.' },
+];
 
-const SORMALITICSAbout = () => {
-  const [isLoaded, setIsLoaded] = useState(true);
-  const [stats, setStats] = useState<PlatformStats>({
-    practitioners: 0,
-    documentsGenerated: 0,
-    countriesSupported: 7,
-    freelancers: 0,
-    loading: true,
-    error: false
-  });
+const FOR = [
+  { t: 'Business owners', b: 'Quote, invoice and pay staff without a bookkeeper in the room every day.' },
+  { t: 'Finance teams', b: 'Each team sees its own module; exco sees the numbers and can’t change them.' },
+  { t: 'Accounting practices', b: 'Every client’s books from one login, billed to the practice once.' },
+  { t: 'Independent schools', b: 'Fee billing, a parent portal and the SASA s48(6) subsidy reports.' },
+  { t: 'Co-operatives', b: 'SACCOs and co-operative banks, with the Prudential Authority returns.' },
+];
 
-  const fadeInUp = {
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6 }
-  };
+const PROMISES = [
+  'We call a feature live when customers can use it, and “coming soon” until then.',
+  'Salaries and personal details are sealed with your company’s own encryption key.',
+  'Our payroll reports support your filings; you review them and submit to the authority yourself.',
+  'When a record has to go, you choose whether it is deleted or archived.',
+];
 
-  const fetchPublicStats = async () => {
-    try {
-      const response = await fetch(`${APP_URL}/api/public/platform-stats`);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch statistics');
-      }
-      
-      const data = await response.json();
-      
-      setStats({
-        practitioners: data.practitioners ?? 0,
-        documentsGenerated: data.documentsGenerated ?? 0,
-        countriesSupported: 7,
-        freelancers: data.freelancers ?? 0,
-        loading: false,
-        error: false
-      });
-    } catch (error) {
-      console.error('Error fetching platform statistics:', error);
-      
-      setStats({
-        practitioners: 0,
-        documentsGenerated: 0,
-        countriesSupported: 7,
-        freelancers: 0,
-        loading: false,
-        error: true
-      });
-    }
-  };
-  
-  useEffect(() => {
-    setIsLoaded(true);
-    setStats(st => ({ ...st, loading: false }));
-  }, []);
-
-  if (!isLoaded) {
-    return <div className="min-h-screen flex flex-wrap items-center justify-center">Loading...</div>;
-  }
-
+export default function AboutPage() {
+  const live = JURISDICTIONS.filter(j => j.status === 'live');
   return (
-    <div className="min-h-screen">
-      <div className="bg-gradient-to-br from-blue-50 via-white to-green-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            {...fadeInUp}
-            className="text-center"
-          >
-            <div className="flex flex-wrap items-center justify-center mb-8">
-              <SormaliticsMark className="h-16 w-16 sm:h-24 sm:w-24 mr-4" />
-              <div>
-                <span className="text-3xl sm:text-5xl font-bold text-ink-700">SORMALITICS</span>
-                <div className="text-sm text-aurum-600 mt-1">Summa de Arithmetica</div>
-              </div>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Focus on Quality Services,
-              <span className="block text-blue-600 mt-2">Not Admin Headaches</span>
-            </h1>
-            <p className="text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed mb-8">
-              SORMALITICS helps <strong>practitioners, accountants, consultants, and freelancers</strong> eliminate 
-              admin stress and tax compliance headaches so they can focus on delivering quality services to their clients.
-            </p>
-            
-            <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-gray-600 mb-8">
-              <div className="flex items-center bg-white px-4 py-2 rounded-full shadow-sm">
-                <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
-                <span>No Monthly Subscriptions</span>
-              </div>
-              <div className="flex items-center bg-white px-4 py-2 rounded-full shadow-sm">
-                <Clock className="h-4 w-4 mr-2 text-blue-600" />
-                <span>Cut Your Admin Time</span>
-              </div>
-              <div className="flex items-center bg-white px-4 py-2 rounded-full shadow-sm">
-                <Globe className="h-4 w-4 mr-2 text-purple-600" />
-                <span>Built for UK & SA payroll</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/store?category=invoice">
-              <button className="px-8 py-4 bg-blue-600 text-white hover:bg-blue-700 font-semibold rounded-lg text-lg transition-colors">
-                Browse Invoice Templates
-                <ArrowRight className="ml-2 h-5 w-5 inline" />
-              </button>
-              </Link>
-              <Link href="/store">
-              <button className="px-8 py-4 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-semibold rounded-lg text-lg transition-colors">
-                See Payslip Tool
-              </button>
-              </Link>
-            </div>
-          </motion.div>
+    <div style={{ ...DISPLAY, color: TEXT, background: NAVY }}>
+      <section aria-labelledby="about-h">
+        <div className={`${WRAP} pt-16 pb-20 lg:pt-24 lg:pb-28`}>
+          <p className="mb-5 text-[13px] tracking-[0.1em]" style={{ ...MONO, color: GOLD }}>ABOUT SORMALITICS</p>
+          <h1 id="about-h" className="max-w-[980px] font-extrabold"
+            style={{ fontSize: 'clamp(42px, 6vw, 80px)', lineHeight: 1, letterSpacing: '-0.035em' }}>
+            Made in Johannesburg, <span style={{ color: GOLD }}>for Africa.</span>
+          </h1>
+          <p className="mt-8 max-w-[680px] text-lg lg:text-xl leading-relaxed" style={{ color: BODY }}>
+            Across the continent people are building businesses faster than the paperwork can keep up. We build
+            the software that keeps it up: invoicing, payroll, accounting, agreements and financial statements on
+            one ledger, so month-end stops being a catch-up and year-end stops being a rebuild.
+          </p>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">The Problem We Solve</h2>
-            <div className="space-y-4 text-gray-700 text-lg leading-relaxed">
-              <p>
-                <strong>You're brilliant at what you do</strong> - whether that's accounting, consulting, 
-                freelance design, or running a professional practice. But you're spending too much time 
-                on administrative tasks instead of serving clients.
-              </p>
-              
-              <p>
-                Professional financial tools like enterprise software cost hundreds per month. 
-                Basic DIY solutions make you look unprofessional. You're stuck between 
-                <strong> expensive complexity and amateur simplicity</strong>.
-              </p>
-              
-              <p>
-                Meanwhile, tax compliance requirements keep changing, payroll calculations get more complex, 
-                and clients expect professional invoices and contracts. <strong>The admin burden 
-                is stealing time from your core business</strong>.
-              </p>
-
-            </div>
-          </motion.div>
-          
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="bg-gradient-to-br from-green-50 to-blue-50 rounded-2xl p-8"
-          >
-            <h3 className="text-2xl font-bold text-gray-900 mb-6">Our Solution</h3>
-            <div className="space-y-4">
-              <div className="flex items-start">
-                <div className="bg-green-100 p-2 rounded-full mr-4 flex-shrink-0">
-                  <Receipt className="h-6 w-6 text-green-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900">Professional Invoicing</h4>
-                  <p className="text-gray-600 text-sm">Professional invoices with the VAT details laid out for you</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="bg-blue-100 p-2 rounded-full mr-4 flex-shrink-0">
-                  <Calculator className="h-6 w-6 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900">Smart Payroll</h4>
-                  <p className="text-gray-600 text-sm">UK and South African payslips with tax calculated for you to review</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="bg-purple-100 p-2 rounded-full mr-4 flex-shrink-0">
-                  <PenTool className="h-6 w-6 text-purple-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900">Legal Agreements</h4>
-                  <p className="text-gray-600 text-sm">Professional contracts with e-signature, no expensive subscriptions</p>
-                </div>
-              </div>
-
-              <div className="bg-white p-4 rounded-lg border-2 border-green-200 mt-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">
-                    {formatPrice(cheapestDocument.ZAR, 'ZAR')} <span className="text-base font-medium text-green-700">/ {formatPrice(cheapestDocument.GBP, 'GBP')}</span>
-                  </div>
-                  <div className="text-green-700 font-medium">Pay per document, from</div>
-                  <div className="text-green-600 text-sm">
-                    No subscription needed — or <Link href="/pricing" className="underline">choose a plan</Link> when the volume justifies it.{' '}
-                    <Link href="/store" className="underline">See store pricing</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="bg-gray-50 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Who We Help Focus on Quality</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              Professional service providers who deserve professional tools without professional price tags
-            </p>
+      <section style={{ background: DEEP, borderTop: `1px solid ${RULE}`, borderBottom: `1px solid ${RULE}` }}>
+        <div className={`${WRAP} py-16 lg:py-24 grid gap-12 lg:grid-cols-[1fr_1.4fr]`}>
+          <div>
+            <p className="text-xs tracking-[0.1em]" style={{ ...MONO, color: GOLD }}>THE NAME</p>
+            <h2 className="mt-3.5 font-bold" style={{ fontSize: 'clamp(28px, 3.4vw, 42px)', lineHeight: 1.08, letterSpacing: '-0.025em' }}>
+              Summa de Arithmetica
+            </h2>
           </div>
+          <p className="text-lg leading-relaxed" style={{ color: BODY }}>
+            In 1494 Luca Pacioli printed the first full description of double-entry bookkeeping in his
+            <em> Summa de Arithmetica</em>. Five centuries later the method hasn&rsquo;t changed: every debit has its
+            credit, and the books balance. What has changed is how fast the transactions arrive. SORMALITICS keeps
+            Pacioli&rsquo;s discipline and drops the catch-up.
+          </p>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              {
-                icon: Scale,
-                title: "Accountants",
-                description: "Multi-client payroll, HMRC reporting support, tax calculations",
-                needs: ["Client invoicing", "Payroll processing", "Tax compliance", "Professional image"]
-              },
-              {
-                icon: Briefcase,
-                title: "Consultants",
-                description: "Professional invoicing, contracts, client management",
-                needs: ["Project invoicing", "Service agreements", "Time savings"]
-              },
-              {
-                icon: Users,
-                title: "Freelancers",
-                description: "Professional documents that make you look established",
-                needs: ["Client invoicing", "Tax compliance", "Professional contracts", "Affordable tools"]
-              },
-              {
-                icon: Building,
-                title: "Practitioners",
-                description: "Legal, medical, and professional service providers",
-                needs: ["Client billing", "Staff payroll", "Service agreements", "Compliance tracking"]
-              }
-            ].map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-              >
-                <Card className="h-full border-2 hover:border-blue-200 transition-colors">
-                  <CardContent className="p-6 text-center">
-                    <div className="bg-blue-100 w-16 h-16 rounded-full flex flex-wrap items-center justify-center mx-auto mb-4">
-                      <service.icon className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-3 text-gray-900">{service.title}</h3>
-                    <p className="text-gray-600 mb-4 leading-relaxed text-sm">{service.description}</p>
-                    <div className="space-y-2">
-                      {service.needs.map((need, idx) => (
-                        <div key={idx} className="flex items-center text-sm text-gray-700 justify-center">
-                          <CheckCircle className="h-4 w-4 text-green-600 mr-2 flex-shrink-0" />
-                          <span>{need}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+      <section aria-labelledby="believe-h">
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <h2 id="believe-h" className="mb-10 font-bold" style={{ fontSize: 'clamp(30px, 3.6vw, 44px)', letterSpacing: '-0.025em' }}>What we build on</h2>
+          <div className="grid gap-px md:grid-cols-2" style={{ background: RULE, border: `1px solid ${RULE}` }}>
+            {BELIEFS.map((x, i) => (
+              <div key={x.t} className="p-8" style={{ background: CARD }}>
+                <p className="text-[13px]" style={{ ...MONO, color: GOLD }}>{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="mt-3 mb-3 text-2xl font-bold">{x.t}</h3>
+                <p className="leading-relaxed" style={{ color: BODY }}>{x.b}</p>
+              </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Making a Real Difference</h2>
-            <p className="text-lg text-gray-600">
-              Helping professionals reclaim their time and focus on what matters
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-      <div className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Professionals Choose SORMALITICS</h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              We understand the challenges of running a professional practice because we've been there too
-            </p>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              {[
-                {
-                  icon: <DollarSign className="h-6 w-6 text-green-500" />,
-                  title: "No Monthly Subscriptions",
-                  description: "Pay only when you use it. Perfect for practices with seasonal or irregular income."
-                },
-                {
-                  icon: <Zap className="h-6 w-6 text-yellow-500" />,
-                  title: "Professional Results Instantly", 
-                  description: "Generate documents in minutes that make you look established, even when you're just starting."
-                },
-                {
-                  icon: <Shield className="h-6 w-6 text-blue-500" />,
-                  title: "Tax Rules You Can See",
-                  description: "UK and SA rates and thresholds are applied for you and shown on every calculation, so you or your accountant can check them."
-                },
-                {
-                  icon: <Clock className="h-6 w-6 text-purple-500" />,
-                  title: "Get Your Admin Hours Back",
-                  description: "Automate repetitive admin tasks and focus on what you do best - serving clients."
-                }
-              ].map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="flex items-start space-x-4"
-                >
-                  <div className="bg-gray-100 p-3 rounded-full flex-shrink-0">
-                    {benefit.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">{benefit.title}</h3>
-                    <p className="text-gray-600">{benefit.description}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            <div className="bg-gradient-to-br from-blue-600 to-green-600 rounded-2xl p-8 text-white">
-              <h3 className="text-2xl font-bold mb-6">Ready to Focus on Quality Work?</h3>
-              <p className="text-blue-100 mb-6 text-lg">
-                Join the professionals who have eliminated admin stress with SORMALITICS. 
-                Start with pay-per-use and see the difference professional tools make.
-              </p>
-              <div className="space-y-4">
-                <Link href="/store?category=invoice" className="block w-full bg-white text-blue-600 py-3 px-6 rounded-lg font-semibold hover:bg-blue-50 transition-colors text-center">
-                  Browse Invoice Templates
-                </Link>
-                <Link href="/store" className="block w-full border-2 border-white text-white py-3 px-6 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center">
-                  Generate a Payslip
-                </Link>
-              </div>
-              <p className="text-center text-blue-200 text-sm mt-4">
-                ✨ No setup required • Pay per document • Professional results instantly
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-gradient-to-br from-blue-600 via-green-600 to-purple-600 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-              Stop Wrestling With Admin.
-              <span className="block mt-2">Start Focusing on Quality.</span>
+      <section style={{ borderTop: `1px solid ${RULE}` }}>
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <h2 className="font-bold" style={{ fontSize: 'clamp(30px, 3.6vw, 44px)', letterSpacing: '-0.025em', lineHeight: 1.05 }}>
+              Payroll live in {live.length} countries
             </h2>
-            <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-              Join the professionals who've eliminated admin stress with SORMALITICS. 
-              Preview any document before you pay and see the difference professional documents make.
+            <p className="max-w-[460px] leading-relaxed" style={{ color: BODY }}>
+              Each company runs payroll for the country it is registered in, on that country&rsquo;s rules.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/store?category=invoice" className="bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-50 transition-colors shadow-lg">
-                Browse Invoice Templates
-                <ArrowRight className="ml-2 h-5 w-5 inline" />
-              </Link>
-              <Link href="/store" className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-blue-600 transition-colors">
-                Generate a Payslip
-              </Link>
-            </div>
-            <p className="text-center text-blue-200 text-sm mt-6">
-              ✨ Pay only when you use • No setup required • Professional results in minutes
-            </p>
-          </motion.div>
+          </div>
+          <div className="grid gap-px grid-cols-2 sm:grid-cols-3 lg:grid-cols-6" style={{ background: RULE, border: `1px solid ${RULE}` }}>
+            {live.map(j => (
+              <div key={j.code} className="p-5" style={{ background: CARD }}>
+                <p className="text-xl" style={{ ...MONO, color: GOLD }}>{j.code}</p>
+                <p className="mt-2 font-bold">{j.name}</p>
+                <p className="mt-1 text-[13px]" style={{ color: MUTED }}>{j.taxAuthority}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="bg-gray-900 text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-gray-300">
-            <strong>SORMALITICS</strong> - Professional financial tools for practitioners, accountants, consultants & freelancers
-          </p>
-          <p className="text-sm text-gray-400 mt-2">
-            Payroll live in {codeList('live')} · invoicing, accounting and agreements
-          </p>
+      <section style={{ background: DEEP, borderTop: `1px solid ${RULE}`, borderBottom: `1px solid ${RULE}` }}>
+        <div className={`${WRAP} py-16 lg:py-24 grid gap-14 lg:grid-cols-2`}>
+          <div>
+            <h2 className="mb-8 font-bold" style={{ fontSize: 'clamp(28px, 3.2vw, 40px)', letterSpacing: '-0.025em' }}>Who it&rsquo;s for</h2>
+            <ul className="space-y-5">
+              {FOR.map(f => (
+                <li key={f.t} className="pb-5" style={{ borderBottom: `1px solid ${RULE}` }}>
+                  <p className="text-lg font-bold">{f.t}</p>
+                  <p className="mt-1 leading-relaxed" style={{ color: BODY }}>{f.b}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-8 font-bold" style={{ fontSize: 'clamp(28px, 3.2vw, 40px)', letterSpacing: '-0.025em' }}>What we promise</h2>
+            <ul className="space-y-4">
+              {PROMISES.map(p => (
+                <li key={p} className="flex gap-3.5 leading-relaxed">
+                  <span aria-hidden="true" className="mt-1 flex h-[22px] w-[22px] flex-none items-center justify-center text-[13px] font-extrabold" style={{ background: GOLD, color: NAVY }}>✓</span>
+                  <span style={{ color: BODY }}>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section>
+        <div className={`${WRAP} py-20 lg:py-28`}>
+          <p className="mb-4 text-[13px]" style={{ ...MONO, color: MUTED }}>AlloBTeQ (Pty) Ltd · Midrand, Johannesburg</p>
+          <h2 className="font-bold" style={{ fontSize: 'clamp(36px, 5vw, 64px)', letterSpacing: '-0.03em', lineHeight: 1 }}>
+            Record it once.<br /><span style={{ color: GOLD }}>Report any day.</span>
+          </h2>
+          <div className="mt-9 flex flex-wrap gap-3.5">
+            <a href={app('/auth/register')} className="inline-flex items-center gap-2 px-6 py-4 font-bold" style={{ background: GOLD, color: NAVY }}>
+              Start free — no card <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="/contact" className="px-6 py-4 font-semibold" style={{ border: `1px solid ${EDGE}`, color: TEXT }}>Talk to us</a>
+          </div>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default SORMALITICSAbout;
+}
