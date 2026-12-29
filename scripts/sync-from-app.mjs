@@ -10,6 +10,7 @@ const FILES = [
   // page read it through src/config/addonCards.ts — never type a price there.
   'src/config/addons.ts',
   'src/lib/billing/practitionerBillingMath.ts',
+  'src/lib/billing/headcount.ts',
   'src/lib/payroll/jurisdictionStatus.ts',
   'src/lib/payroll/regionRouter.ts',
   'src/components/brand/SormaliticsMark.tsx',
@@ -60,5 +61,8 @@ const FILES = [
   'src/types/payroll.ts',
 ];
 if (!existsSync(APP)) { console.error(`App repo not found at ${APP}`); process.exit(1); }
+// Kept in a different folder here.
+const MOVED = { 'src/app/pricing/pricing.module.css': 'src/components/pricing/pricing.module.css' };
+for (const [from, to] of Object.entries(MOVED)) { mkdirSync(dirname(resolve(to)), { recursive: true }); copyFileSync(resolve(APP, from), resolve(to)); console.log('synced', to); }
 for (const f of FILES) { mkdirSync(dirname(resolve(f)), { recursive: true }); copyFileSync(resolve(APP, f), resolve(f)); console.log('synced', f); }
 console.log('Done. Run `pnpm type-check && pnpm build` before pushing.');
