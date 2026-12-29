@@ -41,6 +41,10 @@ import {
 // Business: the company toolkit plus Sormalitics Edu (owner's decision,
 // 2026-11-21 — the School plan is a plan of its own; Business no longer
 // carries the school module), priced by learner tiers chosen at checkout.
+// `time` likewise beside Business: the company toolkit plus Sormalitics Time,
+// timesheet-driven payroll for companies that clock in (owner's decisions,
+// 2026-12-21 — a plan of its own, Business does not carry it; priced as
+// Business). On sale since 2026-12-26.
 // `team`/`enterprise` are retained as legacy aliases so historical User
 // documents still validate; they are not sold.
 export type Plan =
@@ -49,12 +53,13 @@ export type Plan =
   | 'business'
   | 'cooperative'
   | 'school'
+  | 'time'
   | 'practitioner'
   | 'team'
   | 'enterprise';
 
 /** Plans a customer can actually buy today, in ladder order. */
-export const PURCHASABLE_PLANS = ['free', 'professional', 'business', 'cooperative', 'school', 'practitioner'] as const;
+export const PURCHASABLE_PLANS = ['free', 'professional', 'business', 'time', 'cooperative', 'school', 'practitioner'] as const;
 export type PurchasablePlan = (typeof PURCHASABLE_PLANS)[number];
 
 /**
@@ -64,7 +69,7 @@ export type PurchasablePlan = (typeof PURCHASABLE_PLANS)[number];
  * starts at the minimum quantity and the count is reconciled automatically as
  * clients are added/removed, so it is self-serve like the others.
  */
-export const SELF_SERVE_PLANS = ['professional', 'business', 'cooperative', 'school', 'practitioner'] as const;
+export const SELF_SERVE_PLANS = ['professional', 'business', 'time', 'cooperative', 'school', 'practitioner'] as const;
 export type SelfServePlan = (typeof SELF_SERVE_PLANS)[number];
 
 export type BillingCycle = 'monthly' | 'annual';
@@ -159,7 +164,13 @@ export type ModuleKey =
    * carries it; Practitioner and Enterprise too, so a practice can run a
    * school client's books. Business does not (owner's decision, 2026-11-21).
    */
-  | 'school';
+  | 'school'
+  /**
+   * Sormalitics Time — clock-ins, timesheets and timesheet-driven pay
+   * (Brief TIME-1). The Time plan carries it. Business does not (owner's
+   * decision, 2026-12-21).
+   */
+  | 'time';
 
 // ─── Limits ──────────────────────────────────────────────────────────────────
 
@@ -610,6 +621,58 @@ export const PLANS: Record<Plan, PlanDefinition> = {
     ],
     cta:    'Get Started',
     accent: 'sky',
+  },
+
+  time: {
+    key:     'time',
+    name:    'Time',
+    tagline: 'Timesheet-driven payroll — for companies that clock in',
+    badge:   'TIMESHEETS',
+    // Business's limits and Business's prices (owner's decisions, 2026-12-21):
+    // "everything is almost the same" — the difference is that pay is driven
+    // by timesheets. 10 people included, then the per-head charge below.
+    //
+    // Who is counted is NOT the same as Business. Everyone on a timesheet
+    // counts, subcontractors included, because Time tracks their hours too
+    // even though they end as a supplier invoice and not a payslip. Until the
+    // Time worker register exists, the per-head charge still counts Employee
+    // records (lib/billing/entitlements.ts) — that count must be widened in
+    // the phase that adds the register.
+    //
+    // Sold in every live payroll country, so no `soldIn`: the timesheet and
+    // hours × rate are jurisdiction-neutral and the tax is the country's own
+    // engine. The PSIRA and security-council layer is South Africa only and is
+    // switched on by the company's confirmed registration, not by this plan.
+    limits: {
+      invoices: UNLIMITED, quotes: UNLIMITED, payslips: UNLIMITED, agreements: UNLIMITED,
+      issuers: 1, employees: 10, teamMembers: 15,
+      reportExports: UNLIMITED, pdfUploads: UNLIMITED, signatureRequests: UNLIMITED, templates: UNLIMITED, members: UNLIMITED,
+    },
+    access: ['invoicing', 'accounting', 'agreements', 'tax', 'payroll', 'reporting', 'time'],
+    payrollMode: 'full',
+    // Kept equal to PLANS.business by a test, not by reference: a plan's price
+    // is a decision, and a later change to Business must not silently reprice
+    // Time (or the reverse).
+    monthlyPrice: { ZAR: 699.99, GBP: 39.99, USD: 39.00, EUR: 44.99, KES: 2999, ZMW: 799 },
+    employeeOverage: { ZAR: 19.99, GBP: 2.99, USD: 1.29, EUR: 3.49, KES: 149, ZMW: 25 },
+    annualMonths: 10,
+    features: [
+      'Everything in Business',
+      'Clock-ins become timesheets, and hours × rate is the pay',
+      'Overtime, Sunday and public holiday pay worked out for you',
+      'Missed clock-ins held back until someone sorts them out',
+      'Employees and subcontractors on one timesheet',
+      '10 people included',
+      'Extra people at {overage} each per month',
+    ],
+    cta:    'Get Started',
+    accent: 'indigo',
+    // Its own prices: planFromStripePriceId() tells plans apart by price ID,
+    // so Business's cannot be reused. Created by the owner in Stripe.
+    stripePriceEnv: {
+      monthly: 'STRIPE_PRICE_TIME_MONTHLY',
+      annual:  'STRIPE_PRICE_TIME_ANNUAL',
+    },
   },
 
   practitioner: {

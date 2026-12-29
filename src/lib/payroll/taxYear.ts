@@ -65,3 +65,12 @@ export function taxYearFor(region: unknown, date: Date | string): TaxYearWindow 
   const end = new Date(Date.UTC(startYear + 1, month, day) - 1);
   return { start, end, startYear, endYear: end.getUTCFullYear() };
 }
+
+/**
+ * The tax year as people write it: "2026/27", or "2026" where it is the
+ * calendar year. Worked out from the date, so a screen never goes out of date.
+ */
+export function taxYearLabel(region: unknown, date: Date | string = new Date()): string {
+  const { startYear, endYear } = taxYearFor(region, date);
+  return startYear === endYear ? String(startYear) : `${startYear}/${String(endYear).slice(-2)}`;
+}

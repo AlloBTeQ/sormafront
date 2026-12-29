@@ -57,8 +57,8 @@
 //
 // The remaining condition is not a code change: someone has to run a UK payroll
 // against a real database and produce a real P32 from it. Flip UK to live after
-// that, not before. Note the older /api/payroll/tax/p32 GET/POST still exists on
-// SessionManager auth and is NOT the path the screen uses.
+// that, not before. The older /api/payroll/tax/p32 GET/POST, which used
+// SessionManager auth and which no screen called, was deleted on 2026-12-26.
 //
 // ── Zimbabwe, added 26 August 2026 ───────────────────────────────────────────
 // Against the same three conditions:
@@ -105,6 +105,7 @@
 // different proposition. Weigh that separately from the three conditions.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { toPayrollRegion } from '@/lib/regions';
 import { REGION_META, type PayrollRegion } from './regionRouter';
 
 export type JurisdictionStatus = 'live' | 'in-development';
@@ -332,6 +333,26 @@ export function filingNoteFor(region: PayrollRegion): string {
 export function statusFor(region: PayrollRegion): JurisdictionStatus {
   return LIVE_REGIONS.includes(region) ? 'live' : 'in-development';
 }
+
+/**
+ * Why a NEW pay run may not be started for `region`, or null when it may.
+ *
+ * Until 2026-12-25 the live list was only a label: the server accepted a run for
+ * any country, including the US and Uganda, whose engines still calculate on
+ * 2024 tables. Runs that already exist are not touched by this. Accepts any
+ * spelling ('ZA', 'RSA', 'UGA'); an unknown country is left to the caller's own
+ * validation. Promoting a country to LIVE_REGIONS lifts the refusal.
+ */
+export function newRunRefusal(region: unknown): string | null {
+  const r = toPayrollRegion(region);
+  if (!r || statusFor(r) === 'live') return null;
+  return `Payroll for ${COUNTRY_IN_A_SENTENCE[r] ?? REGION_META[r].name} is not live yet, so a new pay run cannot be started.`;
+}
+
+const COUNTRY_IN_A_SENTENCE: Partial<Record<PayrollRegion, string>> = {
+  UK: 'the United Kingdom',
+  US: 'the United States',
+};
 
 export interface JurisdictionSummary {
   region: PayrollRegion;

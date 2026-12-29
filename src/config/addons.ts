@@ -113,10 +113,10 @@ export const ADDONS: Record<AddonKey, AddonDefinition> = {
   afs_unlimited: {
     key: 'afs_unlimited',
     name: 'AFS Workspace — Unlimited',
-    summary: 'Every IFRS for SMEs workspace you need for a year.',
+    summary: 'Every workspace you need for a year, IFRS for SMEs or full IFRS.',
     billing: { kind: 'subscription', interval: 'year', amountZar: 4950, amounts: { ZAR: 4950, GBP: 212, USD: 205, KES: 17699, ZMW: 4249 } },
     features: [
-      'Unlimited IFRS for SMEs workspaces for 12 months',
+      'Unlimited workspaces for 12 months, IFRS for SMEs and full IFRS',
       'Everything in AFS Workspace',
       'Pays for itself from the 12th set in a year',
     ],

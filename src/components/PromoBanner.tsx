@@ -63,7 +63,7 @@ export function PromoBanner() {
       {/* A slow sheen across the band — off for reduced motion (globals via the style below). */}
       <span aria-hidden="true" className="promo-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3" />
 
-      <div className="relative max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center gap-3 md:gap-6 pr-12 md:pr-14">
+      <div className="relative max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6 pr-12 lg:pr-14">
         <div className="flex items-center gap-3 flex-wrap">
           <span
             className="text-[11px] tracking-[0.12em] px-2.5 py-1 rounded-full whitespace-nowrap"
@@ -76,14 +76,14 @@ export function PromoBanner() {
           </p>
         </div>
 
-        <p className="text-[13px] sm:text-sm leading-snug md:flex-1" style={{ color: NAVY }}>
+        <p className="text-[13px] sm:text-sm leading-snug lg:flex-1" style={{ color: NAVY }}>
           <span className="font-semibold">On every monthly plan, for new subscribers who sign up by {promotionEndLabel(promo)}.</span>{' '}
           <span className="opacity-80">Card required; billing starts in month two at the plan price and renews monthly. Cancel before then and you pay nothing.</span>
         </p>
 
         <a
           href="/pricing"
-          className="inline-flex items-center justify-center gap-2 self-start md:self-auto whitespace-nowrap rounded-lg px-5 py-3 text-sm font-semibold transition-transform hover:-translate-y-px shadow-[0_8px_20px_-8px_rgba(20,49,82,0.6)]"
+          className="inline-flex items-center justify-center gap-2 self-start lg:self-auto whitespace-nowrap rounded-lg px-5 py-3 text-sm font-semibold transition-transform hover:-translate-y-px shadow-[0_8px_20px_-8px_rgba(20,49,82,0.6)]"
           style={{ background: NAVY, color: '#FFFFFF' }}
         >
           Claim your free month <ArrowRight className="w-4 h-4" />
@@ -94,7 +94,7 @@ export function PromoBanner() {
         type="button"
         onClick={dismiss}
         aria-label={`Hide this offer (ends ${endShort})`}
-        className="absolute right-2 top-2 md:top-1/2 md:-translate-y-1/2 p-2 rounded-full transition-colors hover:bg-black/10"
+        className="absolute right-2 top-2 lg:top-1/2 lg:-translate-y-1/2 p-2 rounded-full transition-colors hover:bg-black/10"
         style={{ color: NAVY }}
       >
         <X className="w-4 h-4" />

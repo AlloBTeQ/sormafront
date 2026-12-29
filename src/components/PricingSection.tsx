@@ -89,7 +89,7 @@ export function PricingSection({ asPage = false }: { asPage?: boolean }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-            {TIERS.filter(t => t.id !== 'cooperative' && t.id !== 'school').map((tier) => {
+            {TIERS.filter(t => !['time', 'cooperative', 'school'].includes(t.id)).map((tier) => {
               const isFree = tier.id === 'free';
               const featured = tier.id === 'professional';
               const price = period === 'yearly' ? tier.price.annual[currency] : tier.price.monthly[currency];
@@ -156,6 +156,7 @@ export function PricingSection({ asPage = false }: { asPage?: boolean }) {
               );
             })}
           </div>
+          <TimeBand period={period} currency={currency} promo={promo} />
           <CooperativeBand period={period} promo={promo} />
           <SchoolBand period={period} />
           <AddonsBand currency={currency} />
@@ -165,6 +166,62 @@ export function PricingSection({ asPage = false }: { asPage?: boolean }) {
         </div>
       </section>
 
+  );
+}
+
+// ── Time ──────────────────────────────────────────────────────────────────────
+// Its own band: the choice against Business is whether pay comes off a
+// timesheet. Charged by headcount; the count travels to the app's checkout as
+// ?employees=N, and without one the app asks before taking payment.
+function TimeBand({ period, currency, promo }: { period: BillingPeriod; currency: SupportedCurrency; promo: TrialPromotion | null }) {
+  const tier = TIERS.find(t => t.id === 'time');
+  const [people, setPeople] = useState('');
+  if (!tier) return null;
+  const price = period === 'yearly' ? tier.price.annual[currency] : tier.price.monthly[currency];
+  const per = period === 'yearly' ? '/yr' : '/mo';
+  const n = Math.floor(Number(people));
+  const features = planFeatures('time', currency).filter(f => f !== 'Everything in Business');
+  const href = `${checkoutHref('time', period, currency)}${n >= 1 ? `&employees=${n}` : ''}`;
+  return (
+    <div className="mt-5 rounded-2xl p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-[1.1fr_1.6fr_auto] gap-6 lg:gap-10 items-center"
+      style={{ border: `1px solid ${RULE}`, background: 'rgba(255,255,255,0.03)' }}>
+      <div className="flex flex-col gap-2">
+        <span className="text-xs tracking-[0.08em]" style={{ ...MONO, color: GOLD }}>TIME · TIMESHEET PAYROLL</span>
+        <span className="text-[38px] font-extrabold leading-none tracking-[-0.02em]">
+          From {formatPrice(price, currency)}<span className="text-sm font-normal tracking-normal" style={{ color: MUTED }}>{per}</span>
+        </span>
+        <span className="text-sm" style={{ color: BODY }}>
+          For companies that clock in: guarding, construction, manufacturing. Everything in Business, plus:
+        </span>
+        {promo && period === 'monthly' && (
+          <span className="text-[12px] leading-snug" style={{ color: GOLD }}>
+            <strong>First month free</strong> for new subscribers who sign up by {promotionEndLabel(promo)},
+            then your monthly price, renewing until you cancel.
+            Card required; cancel before the month ends and you pay nothing.
+          </span>
+        )}
+      </div>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[13px]" style={{ color: BODY }}>
+        {features.map(f => (
+          <li key={f} className="flex gap-2.5 items-start">
+            <Check className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" style={{ color: GOLD }} />{f}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-2 lg:w-[200px]">
+        <label className="text-[11px]" style={{ ...MONO, color: MUTED }} htmlFor="time-people">People on your timesheets</label>
+        <input id="time-people" type="number" min={1} step={1} inputMode="numeric" value={people}
+          onChange={e => setPeople(e.target.value)} placeholder="e.g. 25"
+          className="px-3 py-2.5 text-sm rounded-lg bg-transparent outline-none"
+          style={{ border: `1px solid ${EDGE}`, color: TEXT }} />
+        <a href={href}
+          className="inline-flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold rounded-lg transition-colors hover:bg-white/5 hover:text-[#E5C55E]"
+          style={{ color: TEXT, border: `1px solid ${EDGE}` }}>
+          Get started <span aria-hidden="true">→</span>
+        </a>
+        <span className="text-[11px] text-center" style={{ ...MONO, color: MUTED }}>Price confirmed at checkout</span>
+      </div>
+    </div>
   );
 }
 
