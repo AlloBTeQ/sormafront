@@ -285,7 +285,7 @@ const FAQ: React.FC = () => {
     },
     {
       q: 'Which jurisdictions are supported?',
-      a: `Payroll is live for ${JURISDICTIONS.filter(j => j.status === 'live').map(j => j.name).join(', ')}. More are in development.`,
+      a: `Payroll is live for ${JURISDICTIONS.filter(j => j.status === 'live').map(j => j.name).join(', ')}. More are in development. Companies elsewhere can use invoicing, accounting and agreements.`,
     },
     {
       q: 'Can I cancel any time?',

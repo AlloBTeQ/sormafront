@@ -474,7 +474,7 @@ export const PLANS: Record<Plan, PlanDefinition> = {
       'Legal agreements with e-signature',
       'Full payroll — 2 employees included',
       '3 users — you plus 2 team members',
-      'Tax compliance (EMP201, P32, Form 941)',
+      'Tax compliance (EMP201 and local payroll returns)',
       'Custom branding on all documents',
       'Recurring invoices on autopilot',
       'Priority email support',
