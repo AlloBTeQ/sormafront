@@ -1,365 +1,255 @@
 'use client';
 
-import { APP_URL } from '@/lib/site';
-import { useEffect, useRef, useState } from 'react';
+// The public FISI page. The visitor picks what they do and the page becomes
+// theirs: the glass (shared with the app's signup), the headline and the example.
+// Types and screens come from lib/fisi/config, the price from lib/fisi/price,
+// both synced from the app. Every amount here is an example and says so.
+import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { BUSINESS_TYPES } from '@/lib/fisi/config';
-import './FisiLanding.css';
+import { Bus, Car, Check, HardHat, House, PenTool, Undo2, type LucideIcon } from 'lucide-react';
+import { APP_URL } from '@/lib/site';
+import { BUSINESS_TYPES, EMPLOYER_TYPE_IDS, navFor, type EmployerType } from '@/lib/fisi/config';
+import { FISI_PRICE_ZAR, PRICE_LINES, fisiMonthly, paysPerCar } from '@/lib/fisi/price';
+import MorphGlass from '@/components/fisi/MorphGlass';
+import './fisi.css';
 
-type AuthState = 'checking' | 'anon' | 'no-profile' | 'ready';
+const SIGN_UP = `${APP_URL}/fisi/signup`;
+const SIGN_IN = `${APP_URL}/fisi/login`;
 
-interface Cta {
-  href: string;
-  label: string;
+const rand = (n: number) =>
+  `${n < 0 ? '−' : ''}R ${Math.abs(n).toFixed(Number.isInteger(n) ? 0 : 2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
+
+interface Scene {
+  icon: LucideIcon;
+  short: string;
+  headline: string[];
+  lead: string;
+  example: { title: string; rows: [string, number][]; total: [string, number] };
 }
 
-const CTA_FOR: Record<AuthState, Cta> = {
-  checking: { href: `${APP_URL}/fisi/signup`, label: 'Get started' },
-  anon: { href: `${APP_URL}/fisi/signup`, label: 'Create your account' },
-  'no-profile': { href: `${APP_URL}/fisi/signup`, label: 'Set up FISI' },
-  ready: { href: `${APP_URL}/fisi/hub`, label: 'Go to your dashboard' },
+const SCENES: Record<EmployerType, Scene> = {
+  fleet: {
+    icon: Bus,
+    short: 'Taxis',
+    headline: ['Know your taxi.', 'Pay your driver right.', 'Save for him.'],
+    lead: 'You know what a taxi should bring in and what you agreed to pay. FISI keeps count of both, and of what you put away for the person behind the wheel.',
+    example: {
+      title: 'One taxi, one week',
+      rows: [['Check-ins, 6 days', 4200], ['Bongani’s wage', -1460], ['Your share of his UIF', -14.6]],
+      total: ['Left before running costs', 2725.4],
+    },
+  },
+  ehailing: {
+    icon: Car,
+    short: 'E-hailing',
+    headline: ['Your cars earn every week.', 'Have it on paper.'],
+    lead: 'Copy each car’s weekly payout from the app’s statement. FISI keeps the fares, the app’s fee and your driver’s pay apart, in your own name or your company’s.',
+    example: {
+      title: 'One car, one week',
+      rows: [['Fares', 6800], ['The app’s fee', -1700], ['Driver’s pay', -2000]],
+      total: ['Left before running costs', 3100],
+    },
+  },
+  domestic: {
+    icon: House,
+    short: 'Household',
+    headline: ['They keep your home running.', 'Keep their record right.'],
+    lead: 'Record the wage, work out the UIF and put something away for them. When they need to show what they earn, the statement is there.',
+    example: {
+      title: 'One worker, one month',
+      rows: [['Wage', 5200], ['Your share of UIF', 52], ['Paid into savings', 100]],
+      total: ['What it cost you', 5352],
+    },
+  },
+  contractor: {
+    icon: HardHat,
+    short: 'Short jobs',
+    headline: ['The job ends.', 'Their proof goes with them.'],
+    lead: 'You take people on for a few days at a time. Record what you paid, and give each of them an income statement to keep.',
+    example: {
+      title: 'One job, four days',
+      rows: [['Painter', 1800], ['Tiler', 2200], ['Helper', 1200]],
+      total: ['Paid on this job', 5200],
+    },
+  },
+  freelancer: {
+    icon: PenTool,
+    short: 'Freelance',
+    headline: ['You did the work.', 'Keep the record.'],
+    lead: 'Write down each client payment as it comes in. When someone asks what you earn, you have a dated statement they can check.',
+    example: {
+      title: 'One month',
+      rows: [['Website, Khoza Foods', 8500], ['Logo, Dube Motors', 2500], ['Software', -300]],
+      total: ['Net for the month', 10700],
+    },
+  },
 };
 
 const TOOLS = [
-  {
-    idx: '01',
-    name: 'Payslips',
-    role: 'For the people you pay',
-    body: 'Issue a proper payslip for every worker, every period. They get the document and an SMS; they never need an account.',
-  },
-  {
-    idx: '02',
-    name: 'Proof of income',
-    role: 'For the bank',
-    body: 'A statement that shows what came in, what went out and what is left, in a shape a lender will actually read.',
-  },
-  {
-    idx: '03',
-    name: 'Running record',
-    role: 'For you',
-    body: 'Every amount is a dated line. Nothing is a lump sum at month end, so any period can be rebuilt exactly.',
-  },
-  {
-    idx: '04',
-    name: 'Reminders',
-    role: 'For the deadlines',
-    body: 'UIF and EMP201 dates surface where they matter, filtered to the ones your kind of business actually has.',
-  },
+  ['Know your week', 'Each driver’s check-in, day by day: what is in, who is short, and what is left for you after pay.'],
+  ['Pay people right', 'Record wages, give a payslip, work out UIF, and see privately where you stand on the minimum wage. Commission does not change that minimum.'],
+  ['Put something away', 'Set your own monthly amount for someone who works for you, pay it into their own account, and keep count. They choose what it goes into.'],
+  ['Show what was earned', 'A dated income statement with a reference anyone can check. A lender may still ask for bank statements, and the decision is theirs.'],
 ];
 
-const BENEFITS = [
-  {
-    num: '01',
-    title: 'Only what fits you',
-    body: 'Answer one question at signup and the dashboard is built around it. A freelancer never sees a vehicle register; a fleet owner never loses payroll behind it.',
-  },
-  {
-    num: '02',
-    title: 'Records, not transactions',
-    body: 'FISI never holds or moves money. It is the record that sits next to your bank statement and agrees with it.',
-  },
-  {
-    num: '03',
-    title: 'Built for the phone',
-    body: 'Captured standing next to the car, in the kitchen, between jobs. Not a spreadsheet you promise to fill in on Sunday.',
-  },
-  {
-    num: '04',
-    title: 'Proof that compounds',
-    body: 'Every recorded month is another month of history. Six of them is the difference between a declined application and a funded one.',
-  },
-];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const CHECK_IN = 700, WAGE = 1460, UIF_SHARE = WAGE * 0.01;
 
 export default function FisiLandingPage() {
-  const [navOpen, setNavOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  const auth: AuthState = 'anon';
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const nodes = rootRef.current?.querySelectorAll('.reveal');
-    if (!nodes?.length) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      nodes.forEach((n) => n.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('in');
-            io.unobserve(e.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -10% 0px' },
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
-
-  const cta = CTA_FOR[auth];
+  const [kind, setKind] = useState<EmployerType>('fleet');
+  const [days, setDays] = useState([true, true, true, false, false, false]);
+  const [cars, setCars] = useState(3);
+  const scene = SCENES[kind];
+  const inCount = days.filter(Boolean).length;
+  const takings = inCount * CHECK_IN;
+  const left = takings - WAGE - UIF_SHARE;
 
   return (
-    <div className="fisi" ref={rootRef}>
-      <header className={scrolled ? 'nav scrolled' : 'nav'}>
-        <div className="wrap nav-inner">
-          <Link href="/fisi" className="brand" aria-label="FISI home">
-            <span className="mark">FI<b>SI</b></span>
-            <span className="sub">by SORMALITICS</span>
-          </Link>
+    <div className="fl font-outfit" data-kind={kind}>
+      <div className="fl-sky" aria-hidden="true"><i /><i /><i /></div>
 
-          <button
-            className="nav-toggle"
-            aria-label={navOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={navOpen}
-            onClick={() => setNavOpen((v) => !v)}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              {navOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
-            </svg>
-          </button>
-
-          <nav className={navOpen ? 'nav-links open' : 'nav-links'}>
-            <a href="#what" onClick={() => setNavOpen(false)}>What it does</a>
-            <a href="#who" onClick={() => setNavOpen(false)}>Who it is for</a>
-            <a href="#why" onClick={() => setNavOpen(false)}>Why it works</a>
-            <Link href={`${APP_URL}/fisi/login`} onClick={() => setNavOpen(false)}>Sign in</Link>
-            <Link className="nav-cta" href={cta.href} onClick={() => setNavOpen(false)}>
-              {cta.label}
-            </Link>
-          </nav>
-        </div>
+      <header className="fl-nav fl-glass">
+        <Link href="/fisi" className="fl-logo" aria-label="FISI home">FI<span>SI</span></Link>
+        <nav aria-label="FISI">
+          <a href="#week" className="fl-wide">Try a week</a>
+          <a href="#what" className="fl-wide">What it does</a>
+          <a href="#price" className="fl-wide">Price</a>
+          <a href={SIGN_IN}>Sign in</a>
+          <a href={SIGN_UP} className="fl-btn fl-small">Create your account</a>
+        </nav>
       </header>
 
-      <section className="hero">
-        <div className="wrap hero-grid">
+      <main>
+        <section className="fl-hero">
+          <div className="fl-say" key={kind}>
+            <h1>{scene.headline.map((line) => <span key={line}>{line} </span>)}</h1>
+            <p>{scene.lead}</p>
+          </div>
+
+          <fieldset className="fl-pick fl-glass" style={{ '--i': EMPLOYER_TYPE_IDS.indexOf(kind), '--n': EMPLOYER_TYPE_IDS.length } as CSSProperties}>
+            <legend className="sr-only">What do you do?</legend>
+            <span className="fl-lens" aria-hidden="true" />
+            {EMPLOYER_TYPE_IDS.map((id) => {
+              const { icon: Icon, short } = SCENES[id];
+              return (
+                <label key={id}>
+                  <input type="radio" name="kind" value={id} checked={kind === id} onChange={() => setKind(id)} />
+                  <Icon size={21} aria-hidden="true" /><span>{short}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+
+          <div className="fl-show">
+            <MorphGlass shape={kind} />
+            <div className="fl-slip fl-glass" key={kind}>
+              <p className="fl-slip-top"><b>{scene.example.title}</b><span>Example</span></p>
+              <dl>
+                {scene.example.rows.map(([label, amount], i) => (
+                  <div key={label} style={{ '--d': i } as CSSProperties}><dt>{label}</dt><dd>{rand(amount)}</dd></div>
+                ))}
+                <div className="fl-total" style={{ '--d': 3 } as CSSProperties}><dt>{scene.example.total[0]}</dt><dd>{rand(scene.example.total[1])}</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div className="fl-act">
+            <a href={SIGN_UP} className="fl-btn">Create your account</a>
+            <p className="fl-fine">No money moves through FISI. You pay the way you always have, then record it.</p>
+          </div>
+        </section>
+
+        <section className="fl-why">
+          <h2>The work is real. Nobody wrote it down.</h2>
           <div>
-            <span className="eyebrow">Proof of income, formalised</span>
-            <h1>
-              You already earn it.<br />
-              Now <em>prove it</em>.
-            </h1>
-            <p className="lead">
-              Taxi takings, household wages, client invoices, trip earnings — real money that leaves no
-              paper trail a bank will accept. FISI turns what you already do into a record that stands up
-              to a lender.
-            </p>
-            <div className="hero-actions">
-              <Link className="btn btn-primary" href={cta.href}>
-                {cta.label} <span className="arr">-&gt;</span>
-              </Link>
-              <Link className="btn btn-ghost" href={`${APP_URL}/fisi/login`}>
-                Sign in
-              </Link>
-            </div>
-            <p className="hero-note">
-              No money moves through FISI. It records what happened,
-              <br />
-              so your bank statement has something to agree with.
-            </p>
+            <p>A driver can bring in the full check-in for ten years and leave with nothing to show for it: no record of what he earned, no UIF, nothing put away.</p>
+            <p>The owner loses too. A good driver has no reason to stay, and there is no record when a question comes from SARS, the bank or the CCMA.</p>
           </div>
+        </section>
 
-          <div className="record" aria-hidden="true">
-            <div className="record-bar">
-              <span className="dot live" />
-              <span className="url">fisi — running record</span>
-            </div>
-            <div className="record-head">
-              <span>Date</span>
-              <span>Source</span>
-              <span>Amount</span>
-              <span>Status</span>
-            </div>
-            {[
-              ['03 Aug', 'Daily takings', 'R 1 240', 'Recorded'],
-              ['05 Aug', 'Wages — G. Mthembu', 'R 2 800', 'Payslip'],
-              ['11 Aug', 'Invoice #0142', 'R 6 500', 'Recorded'],
-            ].map((r) => (
-              <div className="record-row" key={r[0] + r[1]}>
-                <span>{r[0]}</span>
-                <span>{r[1]}</span>
-                <span className="amt">{r[2]}</span>
-                <span className="tag">
-                  <span className="tick">+</span>
-                  {r[3]}
-                </span>
-              </div>
-            ))}
-            <div className="record-foot">
-              <span className="mtd">
-                Month to date
-                <b>R 10 540</b>
-              </span>
-              <div className="reminders">
-                <span className="chip due">UIF due 7 Sep</span>
-                <span className="chip">3 payslips issued</span>
-              </div>
-            </div>
+        <section className="fl-week" id="week">
+          <div className="fl-week-say">
+            <h2>Try a week</h2>
+            <p>Bongani’s check-in is {rand(CHECK_IN)} a day and his wage is {rand(WAGE)} a week. Tap a day when the money comes in.</p>
+            <p className="fl-fine">An example. Fuel, repairs and other running costs still come off, and FISI records those too.</p>
           </div>
-        </div>
-      </section>
+          <div className="fl-week-do">
+            <div className="fl-days">
+              {DAYS.map((d, i) => (
+                <button key={d} type="button" aria-pressed={days[i]} aria-label={`${d}, check-in ${days[i] ? 'in' : 'not in yet'}`} onClick={() => setDays((v) => v.map((on, j) => (j === i ? !on : on)))}>
+                  <i><Check size={20} strokeWidth={3} /></i>{d}
+                </button>
+              ))}
+            </div>
+            <div className="fl-bar" aria-hidden="true"><i style={{ transform: `scaleX(${inCount / DAYS.length})` }} /></div>
+            <dl aria-live="polite">
+              <div><dt>Brought in, {inCount} of {DAYS.length} days</dt><dd>{rand(takings)}</dd></div>
+              <div><dt>Bongani’s wage</dt><dd>{rand(-WAGE)}</dd></div>
+              <div><dt>Your 1% for his UIF</dt><dd>{rand(-UIF_SHARE)}</dd></div>
+              <div className="fl-total"><dt>{left < 0 ? 'Short, before running costs' : 'Left before running costs'}</dt><dd key={left}>{rand(Math.abs(left))}</dd></div>
+            </dl>
+            <button type="button" className="fl-undo" onClick={() => setDays(DAYS.map(() => inCount !== DAYS.length))}>
+              {inCount === DAYS.length ? <><Undo2 size={16} /> Start the week again</> : 'Fill in the whole week'}
+            </button>
+          </div>
+        </section>
 
-      <section className="section problem">
-        <div className="wrap">
-          <p className="problem-lead reveal">
-            The income is real.<br />
-            <span className="strike">The paperwork is not.</span>
-          </p>
-          <div className="problem-body reveal">
-            <p>
-              A funder cannot lend against cash they cannot see. Not because the money is not there —
-              because nothing records it in a shape they are allowed to accept.
-            </p>
-            <p>
-              So the taxi owner with eight vehicles, the household paying two staff every month and the
-              freelancer billing steadily all end up in the same place: <strong>declined for a lack of
-              evidence, not a lack of income.</strong>
-            </p>
-            <p>
-              FISI closes that gap. Record it as it happens, and the proof builds itself.
-            </p>
-          </div>
-        </div>
-      </section>
+        <section className="fl-what" id="what">
+          <h2>Four things, done properly</h2>
+          <dl className="fl-glass">
+            {TOOLS.map(([name, body]) => <div key={name}><dt>{name}</dt><dd>{body}</dd></div>)}
+          </dl>
+        </section>
 
-      <section className="section" id="what">
-        <div className="wrap">
-          <div className="section-head reveal">
-            <span className="eyebrow">What it does</span>
-            <h2>Four things, done properly.</h2>
-            <p>
-              Not an accounting package. The specific set of documents that turn informal income into
-              something a bank, a landlord or SARS will read.
-            </p>
-          </div>
-          <div className="tools-grid reveal">
-            {TOOLS.map((t) => (
-              <article className="tool" key={t.idx}>
-                <div className="tname">
-                  <span className="idx">{t.idx}</span>
-                  <h3>{t.name}</h3>
+        <section className="fl-fit">
+          <h2>You only see what fits you</h2>
+          <p>One question at signup, and FISI is set up around the answer.</p>
+          <ul>
+            {EMPLOYER_TYPE_IDS.map((id) => {
+              const { icon: Icon } = SCENES[id];
+              return (
+                <li key={id}>
+                  <Icon size={24} aria-hidden="true" />
+                  <div><h3>{BUSINESS_TYPES[id].label}</h3><p>{BUSINESS_TYPES[id].blurb}</p></div>
+                  <p className="fl-screens">{navFor(id).filter((n) => n.key !== 'hub').map((n) => <span key={n.key}>{n.label}</span>)}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="fl-price fl-glass" id="price">
+          <div>
+            <h2>FISI is R{FISI_PRICE_ZAR}</h2>
+            <p>One number for everyone. What it covers depends on what you do. FISI is not charging yet, and we will ask before it does.</p>
+            <dl className="fl-prices">
+              {EMPLOYER_TYPE_IDS.filter((id) => id !== 'ehailing').map((id) => (
+                <div key={id} data-on={id === kind || (paysPerCar(id) && paysPerCar(kind)) || undefined}>
+                  <dt>{paysPerCar(id) ? 'Taxis and e-hailing' : SCENES[id].short}</dt>
+                  <dd><b>{PRICE_LINES[id].price}</b>{PRICE_LINES[id].covers}</dd>
                 </div>
-                <p className="role">{t.role}</p>
-                <p>{t.body}</p>
-              </article>
-            ))}
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+          <div className="fl-cars">
+            <label htmlFor="cars">Have cars? Count the ones on the road <b>{cars}</b></label>
+            <input id="cars" type="range" min={1} max={20} value={cars} onChange={(e) => setCars(Number(e.target.value))} style={{ '--p': `${((cars - 1) / 19) * 100}%` } as CSSProperties} />
+            <output htmlFor="cars">{rand(fisiMonthly(cars))}{' '}<small>a month</small></output>
+          </div>
+        </section>
 
-      <section className="section" id="who">
-        <div className="wrap">
-          <div className="section-head reveal">
-            <span className="eyebrow">Who it is for</span>
-            <h2>One question at signup. The rest follows.</h2>
-            <p>
-              Tell FISI what kind of employer you are and it builds the dashboard around that answer —
-              so you only ever see what fits your tax, and nothing you do not need.
-            </p>
-          </div>
-          <div className="reg-grid reveal">
-            {Object.values(BUSINESS_TYPES).map((t) => (
-              <Link className="type-card" key={t.id} href={cta.href}>
-                <span className="type-body">
-                  <span className="type-label">{t.label}</span>
-                  <span className="type-blurb">{t.blurb}</span>
-                </span>
-                <span className="type-radio" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        <section className="fl-end">
+          <h2>FISI never holds or moves your money</h2>
+          <p>It is a record, not a wallet. Your money stays where it is. We never tell anyone what to invest in, or how much.</p>
+          <a href={SIGN_UP} className="fl-btn fl-light">Create your account</a>
+        </section>
+      </main>
 
-      <section className="section" id="why">
-        <div className="wrap">
-          <div className="section-head reveal">
-            <span className="eyebrow">Why it works</span>
-            <h2>Built around the record, not the transaction.</h2>
-          </div>
-          <div className="benefits-grid reveal">
-            {BENEFITS.map((b) => (
-              <article className="benefit" key={b.num}>
-                <span className="num">{b.num}</span>
-                <h3>{b.title}</h3>
-                <p>{b.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section trust">
-        <div className="wrap">
-          <div className="trust-card reveal">
-            <span className="eyebrow">The line we do not cross</span>
-            <h2>
-              FISI never holds, moves or touches <em>your money</em>.
-            </h2>
-            <p>
-              It is a record, not a wallet and not a payment rail. Your money stays where it already is.
-              What FISI produces is the evidence that it was there — dated, itemised and easy to
-              check against your own bank statement.
-            </p>
-            <div className="trust-tags">
-              <span className="chip">No payments held</span>
-              <span className="chip">Your data, your account</span>
-              <span className="chip">Check it against your bank</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="final">
-        <div className="wrap final-inner">
-          <h2>
-            Start the record <em>this month</em>.
-          </h2>
-          <Link className="btn btn-primary" href={cta.href}>
-            {cta.label} <span className="arr">-&gt;</span>
-          </Link>
-        </div>
-      </section>
-
-      <footer>
-        <div className="wrap foot-inner">
-          <div className="foot-brand">
-            <span className="mark">FI<b>SI</b></span>
-            <p>Proof of income for the people the paperwork forgot. A module of SORMALITICS.</p>
-          </div>
-          <div className="foot-cols">
-            <div className="foot-col">
-              <h4>Product</h4>
-              <a href="#what">What it does</a>
-              <a href="#who">Who it is for</a>
-              <a href="#why">Why it works</a>
-            </div>
-            <div className="foot-col">
-              <h4>Account</h4>
-              <Link href={cta.href}>{cta.label}</Link>
-              <Link href={`${APP_URL}/fisi/login`}>Sign in</Link>
-            </div>
-            <div className="foot-col">
-              <h4>SORMALITICS</h4>
-              <Link href="/">Main site</Link>
-              <Link href="/legal/privacy">Privacy</Link>
-              <Link href="/legal/terms">Terms</Link>
-            </div>
-          </div>
-        </div>
-        <div className="wrap foot-base">
-          <span>&copy; {new Date().getFullYear()} SORMALITICS</span>
-          <span>FISI records income. It does not move money.</span>
-        </div>
+      <footer className="fl-foot">
+        <p>&copy; {new Date().getFullYear()} SORMALITICS. FISI keeps the record. It does not move money or give financial advice.</p>
+        <nav aria-label="SORMALITICS">
+          <Link href="/">SORMALITICS</Link><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link><a href={SIGN_IN}>Sign in</a>
+        </nav>
       </footer>
     </div>
   );

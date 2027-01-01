@@ -2,17 +2,23 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: { absolute: 'FISI — Proof of income, formalised' },
+  title: { absolute: 'FISI — Know your taxi. Pay your driver right. Save for him.' },
   description:
-    'FISI turns taxi takings, household wages, client invoices and trip earnings into a record a bank will accept. Payslips for the people you pay — no money moves through FISI.',
+    'For taxi owners, households and anyone who pays people outside an office: record what comes in, what you pay and what you put away for them. No money moves through FISI.',
   alternates: { canonical: '/fisi' },
   openGraph: {
     type: 'website',
     url: '/fisi',
-    title: 'FISI — Proof of income, formalised',
-    description: 'You already earn it. Now prove it.',
+    title: 'FISI — for people who pay people',
+    description: 'Know your taxi. Pay your driver right. Put something away for him.',
     siteName: 'FISI by SORMALITICS',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'FISI by SORMALITICS' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FISI — for people who pay people',
+    description: 'Know your taxi. Pay your driver right. Put something away for him.',
+    images: ['/twitter-image.jpg'],
   },
 };
 

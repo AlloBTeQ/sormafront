@@ -25,31 +25,31 @@ export const BUSINESS_TYPES: Record<EmployerType, TypeConfig> = {
   fleet: {
     id: "fleet",
     label: "Fleet owner",
-    blurb: "Taxis or vehicles with drivers on your books. Full payroll — payslips, UIF and EMP201.",
+    blurb: "Taxis or vehicles with drivers. See what each one brings in, pay your drivers right, and put something away for them.",
     mode: "employer",
     workerNoun: "Drivers",
     vehicles: true,
     emp201: true,
     uifFocus: false,
     engagement: false,
-    nav: ["hub", "drivers", "vehicles", "checkins", "payments", "finances"],
+    nav: ["hub", "checkins", "drivers", "payments", "savings", "vehicles", "fines", "finances", "learn"],
   },
   ehailing: {
     id: "ehailing",
     label: "eHailing Operator",
-    blurb: "You run Uber, Bolt or similar vehicles. Formalise driver income into bankable proof.",
+    blurb: "You own cars on Uber, Bolt or similar, in your own name or a company. Prove what they earn and what you pay.",
     mode: "self", // locked call (Spine B owner-driver): the operator IS the person being formalised — provisional tax, not PAYE+UIF
     workerNoun: "Drivers",
     vehicles: true,
     emp201: true,
     uifFocus: false,
     engagement: false,
-    nav: ["hub", "drivers", "vehicles", "checkins", "payments", "finances"],
+    nav: ["hub", "payouts", "drivers", "payments", "savings", "vehicles", "fines", "finances", "learn"],
   },
   domestic: {
     id: "domestic",
     label: "Domestic Employer",
-    blurb: "You employ household staff. Payslips and UIF, kept simple for a small roster.",
+    blurb: "You employ household staff. Record their wages, work out UIF and save for them.",
     mode: "employer",
     workerNoun: "Workers",
     vehicles: false,
@@ -59,12 +59,12 @@ export const BUSINESS_TYPES: Record<EmployerType, TypeConfig> = {
     // No "checkins": a check-in is a takings record against a vehicle (CheckIn.vehicleId
     // is required). Wages for this persona are recorded in Finances until a
     // no-vehicle attendance record exists.
-    nav: ["hub", "drivers", "payments", "finances"],
+    nav: ["hub", "drivers", "payments", "savings", "finances", "learn"],
   },
   contractor: {
     id: "contractor",
     label: "Short-term Contractor",
-    blurb: "You take people on for short jobs and pay them wages. Payslips per engagement.",
+    blurb: "You take people on for short jobs. Record what you paid and give them an income statement.",
     mode: "employer",
     workerNoun: "Workers",
     vehicles: false,
@@ -74,12 +74,12 @@ export const BUSINESS_TYPES: Record<EmployerType, TypeConfig> = {
     // No "checkins": a check-in is a takings record against a vehicle (CheckIn.vehicleId
     // is required). Wages for this persona are recorded in Finances until a
     // no-vehicle attendance record exists.
-    nav: ["hub", "drivers", "payments", "finances"],
+    nav: ["hub", "drivers", "payments", "savings", "finances", "learn"],
   },
   freelancer: {
     id: "freelancer",
     label: "Freelancer",
-    blurb: "You work for yourself, no staff. Record client income and prove it to funders.",
+    blurb: "You work for yourself, no staff. Keep a dated record of client income, with a statement anyone can check.",
     mode: "self",
     workerNoun: "—",
     vehicles: false,
@@ -87,7 +87,7 @@ export const BUSINESS_TYPES: Record<EmployerType, TypeConfig> = {
     uifFocus: false,
     engagement: false,
     incomeKind: "client",
-    nav: ["hub", "finances"],
+    nav: ["hub", "finances", "learn"],
   },
 };
 
@@ -97,8 +97,12 @@ export const ROUTE_LABELS: Record<string, string> = {
   drivers: "Drivers",
   vehicles: "Vehicles",
   checkins: "Check-in",
-  payments: "Pay & UIF",
+  payouts: "Payouts",
+  payments: "Pay",
+  savings: "Savings",
+  fines: "Fines",
   finances: "Finances",
+  learn: "Learn",
 };
 
 export function navFor(type: EmployerType): { key: string; label: string }[] {

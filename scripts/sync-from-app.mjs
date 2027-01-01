@@ -19,6 +19,7 @@ const FILES = [
   'src/lib/legal/entities.ts',
   'src/lib/legal/versions.ts',
   'src/lib/fisi/config.ts',
+  'src/lib/fisi/price.ts',
   'src/lib/billing/promotions.ts',
   // Cookie consent + consent-gated analytics — same code as the app.
   'src/components/legal/CookieBanner.tsx',
@@ -62,7 +63,12 @@ const FILES = [
 ];
 if (!existsSync(APP)) { console.error(`App repo not found at ${APP}`); process.exit(1); }
 // Kept in a different folder here.
-const MOVED = { 'src/app/pricing/pricing.module.css': 'src/components/pricing/pricing.module.css' };
+const MOVED = {
+  'src/app/pricing/pricing.module.css': 'src/components/pricing/pricing.module.css',
+  // The morphing glass on /fisi, shared with the app's FISI signup.
+  'src/app/fisi/signup/MorphGlass.tsx': 'src/components/fisi/MorphGlass.tsx',
+  'src/app/fisi/signup/shapes.ts': 'src/components/fisi/shapes.ts',
+};
 for (const [from, to] of Object.entries(MOVED)) { mkdirSync(dirname(resolve(to)), { recursive: true }); copyFileSync(resolve(APP, from), resolve(to)); console.log('synced', to); }
 for (const f of FILES) { mkdirSync(dirname(resolve(f)), { recursive: true }); copyFileSync(resolve(APP, f), resolve(f)); console.log('synced', f); }
 console.log('Done. Run `pnpm type-check && pnpm build` before pushing.');
